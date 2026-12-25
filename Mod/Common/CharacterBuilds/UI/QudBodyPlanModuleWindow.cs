@@ -23,6 +23,7 @@ using UD_ChooseYourBodyPlan.Mod.Logging;
 
 using Debug = UD_ChooseYourBodyPlan.Mod.Logging.Debug;
 using static UD_ChooseYourBodyPlan.Mod.CharacterBuilds.QudBodyPlanModule;
+using XRL.World.Text;
 
 namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
 {
@@ -218,7 +219,7 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
 
         private string GetSortMenuDescription()
         {
-            var sB = Event.NewStringBuilder("Sort ");
+            using var tB = TextBuilder.Get("Sort ");
 
             string alphabetical = "Alphabetically";
             string category = "By Category";
@@ -227,11 +228,11 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
             string no = "K";
 
             if (SortByCategory)
-                sB.AppendColored(no, alphabetical).Append("/").AppendColored(yes, category);
+                tB.AppendColored(no, alphabetical).Append("/").AppendColored(yes, category);
             else
-                sB.AppendColored(yes, alphabetical).Append("/").AppendColored(no, category);
+                tB.AppendColored(yes, alphabetical).Append("/").AppendColored(no, category);
 
-            return Event.FinalizeString(sB);
+            return tB.ToString();
         }
         public override IEnumerable<MenuOption> GetKeyMenuBar()
         {
@@ -401,7 +402,7 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
 
             // This method exists in two conditionally loaded partials:
             // PreBeta/CharacterBuilds/UI and Beta/CharacterBuilds/UI
-            if (!SkippingUIUpdates())
+            if (!module.builder.SkippingUIUpdates)
             {
                 if (OverrideHasShown)
                     prefabComponent.hasShown = false;
@@ -412,5 +413,9 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
             if (module?.HasSelection ?? false)
                 GetOverlayWindow().nextButton.navigationContext.ActivateAndEnable();
         }
+
+        public override void RandomSelectionNoUI()
+            => SelectAnatomy(Stat.Roll(0, module.BodyPlanChoices.Count - 1))
+            ;
     }
 }

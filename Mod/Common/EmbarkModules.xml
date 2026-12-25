@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<embarkmodules>
+<embarkmodules Encoding="utf-8">
   <module Class="UD_ChooseYourBodyPlan.Mod.CharacterBuilds.QudBodyPlanModule">
     <window ID="Chargen/UD_BodyPlan" Prefab="CategoryMenus" Class="UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI.QudBodyPlanModuleWindow">
       <name>Body Plan</name>

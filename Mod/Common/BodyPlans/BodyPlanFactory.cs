@@ -19,6 +19,7 @@ using UD_ChooseYourBodyPlan.Mod.TextHelpers;
 
 using static UD_ChooseYourBodyPlan.Mod.AnatomyCategoryEntry;
 using System.Linq;
+using XRL.World.Text;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
@@ -125,7 +126,7 @@ namespace UD_ChooseYourBodyPlan.Mod
         public const string NO_ENTRY_DATA_BUCKET = "UD_CYBP_BodyPlanEntry UD_CYBP_NoEntry";
         public static string NoEntryName => "UD_CYBP_NoEntry";
 
-        public static StringBuilder SB = new();
+        public static TextBuilder TB = TextBuilder.Get();
 
         public static GameObject SampleCreature = null;
 

@@ -24,6 +24,7 @@ using Debug = UD_ChooseYourBodyPlan.Mod.Logging.Debug;
 
 using static UD_ChooseYourBodyPlan.Mod.CharacterBuilds.QudBodyPlanModule;
 using UD_ChooseYourBodyPlan.Mod.Logging;
+using XRL.World.Text;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
@@ -213,18 +214,28 @@ namespace UD_ChooseYourBodyPlan.Mod
 			;
 
 		public static string NewlineAggregator<T>(string Accumulator, T Next)
-            => Accumulator + (!Accumulator.IsNullOrEmpty() ? '\n' : null) + Next;
+            => Accumulator + (!Accumulator.IsNullOrEmpty() ? '\n' : null) + Next
+            ;
 
         public static StringBuilder AggregateNewline<T>(StringBuilder Accumulator, T Next)
             => Accumulator
                 .Append(!Accumulator.IsNullOrEmpty() ? '\n' : null)
-                .Append(Next);
+                .Append(Next)
+            ;
+
+        public static TextBuilder AggregateNewline<T>(TextBuilder Accumulator, T Next)
+            => Accumulator
+                .Append(!Accumulator.IsNullOrEmpty() ? '\n' : null)
+                .Append(Next)
+            ;
 
         public static bool IsEqualDepthToRoot(BodyPart BodyPart)
-            => BodyPart.GetPartDepth() < 1;
+            => BodyPart.GetPartDepth() < 1
+            ;
 
         public static bool IsNotEqualDepthToRoot(BodyPart BodyPart)
-            => !IsEqualDepthToRoot(BodyPart);
+            => !IsEqualDepthToRoot(BodyPart)
+            ;
 
         public static int GetCategoryCode(string Anatomy)
             => Anatomies.GetAnatomyOrFail(Anatomy).BodyCategory is int category

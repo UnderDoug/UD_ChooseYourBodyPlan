@@ -18,10 +18,11 @@ using UD_ChooseYourBodyPlan.Mod.TextHelpers;
 using UD_ChooseYourBodyPlan.Mod.Logging;
 
 using static UD_ChooseYourBodyPlan.Mod.BodyPlanEntry;
+using XRL.World.Text;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
-    public class BodyPlan : IDisposable
+    public partial class BodyPlan : IDisposable
     {
         #region Debug Registration
         [UD_DebugRegistry]
@@ -177,7 +178,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             }
         }
 
-        protected ref StringBuilder SB => ref BodyPlanFactory.SB;
+        protected ref TextBuilder TB => ref BodyPlanFactory.TB;
 
         protected ref GameObject SampleCreature => ref BodyPlanFactory.SampleCreature;
 
@@ -332,8 +333,10 @@ namespace UD_ChooseYourBodyPlan.Mod
         public GameObject ConfigureSampleCreature(ref GameObject SampleCreature)
         {
             SampleCreature ??= GameObject.CreateSample("Humanoid");
-            if (SampleCreature.Body.Anatomy != Anatomy)
-                Entry.Anatomy.ApplyTo(SampleCreature.Body);
+            if (SampleCreature.Body.Anatomy != Anatomy
+                && Entry.Anatomy != null)
+                SampleCreature.Body.Anatomy = Anatomy;
+
             return SampleCreature;
         }
 
@@ -370,9 +373,12 @@ namespace UD_ChooseYourBodyPlan.Mod
             ?? Enumerable.Empty<string>()
             ;
 
-        public string GetDisplayName(bool ShowDefault = false, bool ShowSymbols = false)
+        public string GetDisplayName(
+            bool ShowDefault = false,
+            bool ShowSymbols = false
+            )
         {
-            SB.Clear();
+            TB.Clear();
 
             string displayName = Anatomy?.SplitCamelCase();
 
@@ -380,21 +386,21 @@ namespace UD_ChooseYourBodyPlan.Mod
                 && Entry?.DisplayName is string entryDisplayName)
                 displayName = entryDisplayName;
 
-            SB.Append(displayName ?? MISSING_ANATOMY);
+            TB.Append(displayName ?? MISSING_ANATOMY);
 
-            if (SB.ToString() != MISSING_ANATOMY)
+            if (TB.ToString() != MISSING_ANATOMY)
             {
                 if (ShowDefault
                     && IsDefault)
-                    SB.Append(" (default)");
+                    TB.Append(" (default)");
 
                 if (ShowSymbols
                     && GetSymbols() is IEnumerable<string> symbols
                     && !symbols.IsNullOrEmpty())
-                    symbols.Aggregate(SB.Append(' '), (a, n) => a.Append(n));
+                    symbols.Aggregate(TB.Append(' '), (a, n) => a.Append(n));
             }
 
-            return SB.ToString();
+            return TB.ToString();
         }
 
         private static string ColorBlack(string String)
@@ -409,24 +415,31 @@ namespace UD_ChooseYourBodyPlan.Mod
             => InitializeLimbTreeBranch(BodyPart, this)
             ;
 
-        public IEnumerable<LimbTreeBranch> GetBodyLimbTreeBranches(out bool HasDefaultEquipment)
+        public IEnumerable<LimbTreeBranch> GetBodyLimbTreeBranches(
+            out bool HasDefaultEquipment,
+            char RootMarker = Const.RTRNG
+            )
         {
             if (LimbTreeBranches.IsNullOrEmpty()
                 && ConfigureSampleCreature(ref SampleCreature).Body is Body sampleBody)
                 LimbTreeBranches = new(sampleBody.GetLimbTree(
                     IndentProc: ColorBlack,
                     BodyPartProc: InitializeLimbTreeBranch,
-                    Treat0DepthPartsAsRoot: true));
+                    Treat0DepthPartsAsRoot: true,
+                    RootMarker: RootMarker));
 
             HasDefaultEquipment = SampleCreature?.Body?.GetFirstPart(BodyPlan.HasDefaultEquipment) != null
                 || !NaturalEquipmentByBodyPartType.IsNullOrEmpty();
             return LimbTreeBranches;
         }
 
-        public IEnumerable<LimbTreeBranch> GetBodyLimbTreeBranches()
-            => GetBodyLimbTreeBranches(out _);
+        public IEnumerable<LimbTreeBranch> GetBodyLimbTreeBranches(char RootMarker = Const.RTRNG)
+            => GetBodyLimbTreeBranches(out _, RootMarker);
 
-        public IEnumerable<string> GetBodyLimbTreeLines(out bool HasDefaultEquipment)
+        public IEnumerable<string> GetBodyLimbTreeLines(
+            out bool HasDefaultEquipment,
+            char RootMarker = Const.RTRNG
+            )
         {
             HasDefaultEquipment = false;
 
@@ -436,7 +449,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                 BodyLimbTreeLines?.Clear();
             }
             if (BodyLimbTreeLines.IsNullOrEmpty()
-                && GetBodyLimbTreeBranches(out HasDefaultEquipment) is IEnumerable<LimbTreeBranch> limbTreeBranches)
+                && GetBodyLimbTreeBranches(out HasDefaultEquipment, RootMarker) is IEnumerable<LimbTreeBranch> limbTreeBranches)
             {
                 BodyLimbTreeLines ??= new();
                 foreach (var limbTreeBranch in limbTreeBranches)
@@ -581,6 +594,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                 ?.DefaultBehavior.IsNullOrEmpty()
             ?? false
             ;
+
         public IEnumerable<string> GetDescriptionLines()
         {
             var descriptionLines = new List<string>();
@@ -756,14 +770,14 @@ namespace UD_ChooseYourBodyPlan.Mod
         public string GetDescription()
             => GetDescriptionLines()
                 ?.Aggregate(
-                    seed: SB.Clear(),
+                    seed: TB.Clear(),
                     func: Utils.AggregateNewline)
             .ToString();
 
         public string GetSummary()
             => GetSummaryLines()
                 ?.Aggregate(
-                    seed: SB.Clear(),
+                    seed: TB.Clear(),
                     func: Utils.AggregateNewline)
             .ToString();
 
@@ -772,14 +786,14 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (NaturalEquipmentBlueprint?.createSample() is not GameObject sampleNaturalEnquipment)
                 return null;
 
-            var sB = Event.NewStringBuilder();
+            using var tB = TextBuilder.Get();
 
             if (sampleNaturalEnquipment.TryGetPart(out Armor armor))
             {
                 int aV = armor.AV;
                 int dV = armor.DV;
 
-                sB.Append(' ').AppendArmor("y", aV, dV);
+                tB.Append(' ').AppendArmor("y", aV, dV);
             }
 
             if (sampleNaturalEnquipment.TryGetPart(out MeleeWeapon mw))
@@ -792,8 +806,8 @@ namespace UD_ChooseYourBodyPlan.Mod
                     int pV = RuleSettings.VISUAL_PENETRATION_BONUS;
                     string pVSymbolColor = GetDisplayNamePenetrationColorEvent.GetFor(sampleNaturalEnquipment);
 
-                    sB.Append(' ').AppendPV(pVSymbolColor, "y", pV, pVCap);
-                    sB.Append(' ').AppendDamage("y", damage);
+                    tB.Append(' ').AppendPV(pVSymbolColor, "y", pV, pVCap);
+                    tB.Append(' ').AppendDamage("y", damage);
                 }
             }
 
@@ -823,17 +837,17 @@ namespace UD_ChooseYourBodyPlan.Mod
 
                         int pV = Math.Max(mWPE.Penetration + RuleSettings.VISUAL_PENETRATION_BONUS, 1);
 
-                        sB.Append(' ');
+                        tB.Append(' ');
                         if (!pVSymbolColor.IsNullOrEmpty())
-                            sB.AppendColored(pVSymbolColor, Const.PV.ToString());
+                            tB.AppendColored(pVSymbolColor, Const.PV.ToString());
                         else
-                            sB.Append(Const.PV);
+                            tB.Append(Const.PV);
 
                         if (mWPE.Attributes != null
                             && mWPE.Attributes.Contains("Vorpal"))
-                            sB.AppendColored("y", "÷");
+                            tB.AppendColored("y", "÷");
                         else
-                            sB.AppendColored("y", pV.ToString());
+                            tB.AppendColored("y", pV.ToString());
 
                     }
                     if (mWPE.DamageRoll != null
@@ -843,7 +857,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                         string damage = mWPE.DamageRoll?.ToString()
                             ?? mWPE.BaseDamage;
 
-                        sB.Append(' ').AppendDamage("y", damage);
+                        tB.Append(' ').AppendDamage("y", damage);
                     }
 
                     // Debug.CheckYeh(nameof(GetMissileWeaponPerformanceEvent), sB.ToString(), Indent: indent[1]);
@@ -851,10 +865,11 @@ namespace UD_ChooseYourBodyPlan.Mod
             }
 
             sampleNaturalEnquipment?.Obliterate();
-            return Event.FinalizeString(sB);
+            return tB.ToString();
         }
         public static string GetNaturalEquipmentStatsString(string NaturalEquipmentBlueprint)
-            => GetNaturalEquipmentStatsString(GameObjectFactory.Factory.GetBlueprintIfExists(NaturalEquipmentBlueprint));
+            => GetNaturalEquipmentStatsString(GameObjectFactory.Factory.GetBlueprintIfExists(NaturalEquipmentBlueprint))
+            ;
 
         public BodyPlanMenuOption GetMenuOption(bool IsSelected = false)
             => new()
@@ -864,7 +879,8 @@ namespace UD_ChooseYourBodyPlan.Mod
                 Name = DisplayNameShowDefaultWithSymbols.ColorIf("W", IsSelected),
                 Details = Description,
                 Render = Render,
-            };
+            }
+            ;
 
         public BodyPlanMenuOption GetMenuOption(BodyPlan Selected = null)
             => GetMenuOption(SameAs(Selected))
