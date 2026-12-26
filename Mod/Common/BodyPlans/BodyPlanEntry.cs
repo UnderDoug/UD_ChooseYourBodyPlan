@@ -20,15 +20,23 @@ using XRL.Collections;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
-    public class BodyPlanEntry: ILoadFromDataBucket<BodyPlanEntry>
+    public class BodyPlanEntry : ILoadFromDataBucket<BodyPlanEntry>
     {
         public class LimbTextElements
         {
             public static LimbTextElements NaturalEquipment
-                => new() { Shader = new Shader { Color = "w" }.Finalize() };
+                => new()
+                {
+                    Shader = new Shader { Color = "w" }.Finalize()
+                }
+                ;
 
             public static LimbTextElements NoCyber
-                => new() { Symbol = BodyPlanFactory.Factory?.GetTextElements(nameof(NoCyber))?.GetSymbol() ?? default };
+                => new()
+                {
+                    Symbol = BodyPlanFactory.Factory?.GetTextElements(nameof(NoCyber))?.GetSymbol() ?? default
+                }
+                ;
 
             public string Type;
             public OptionDelegateContext OptionDelegateContext;
@@ -48,6 +56,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                 OverridesNaturalEquipmentColor = false;
                 OverridesNaturalEquipmentStats = false;
             }
+
             public LimbTextElements(
                 string Type,
                 Shader Shader,

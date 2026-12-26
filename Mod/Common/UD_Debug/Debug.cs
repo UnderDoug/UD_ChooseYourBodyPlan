@@ -117,8 +117,10 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
 
             return LastIndent;
         }
+
         public static bool HasIndent(Indent Indent)
-            => Indents.Contains(Indent);
+            => Indents.Contains(Indent)
+            ;
 
         public static string CallingTypeAndMethodNames(bool AppendSpace = false, bool TrimModPrefix = true, bool ConvertGenerics = false)
         {
@@ -135,26 +137,27 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
             }
             return null;
         }
+
         public static string CallingMethodName(bool AppendSpace = false)
-        {
-            if (TryGetCallingTypeAndMethod(out _, out MethodBase methodBase))
-            {
-                return methodBase.Name + (AppendSpace ? " " : "");
-            }
-            return null;
-        }
+            => TryGetCallingTypeAndMethod(out _, out MethodBase methodBase)
+            ? methodBase.Name + (AppendSpace ? " " : "")
+            : null
+            ;
 
         private static bool IsDebugFrame(this StackFrame Frame)
-            => DebugTypes?.Any(t => t == Frame?.GetMethod()?.DeclaringType) is true;
+            => DebugTypes?.Any(t => t == Frame?.GetMethod()?.DeclaringType) is true
+            ;
 
         private static bool IsNonDebugFrame(this StackFrame Frame)
-            => !Frame.IsDebugFrame();
+            => !Frame.IsDebugFrame()
+            ;
 
         private static bool TryGetCallingTypeAndMethod(
             this StackFrame Frame,
             out Type CallingType,
             out MethodBase CallingMethod)
-            => (CallingType = (CallingMethod = Frame?.GetMethod())?.DeclaringType) != null;
+            => (CallingType = (CallingMethod = Frame?.GetMethod())?.DeclaringType) != null
+            ;
 
         public static bool TryGetCallingTypeAndMethod(out Type CallingType, out MethodBase CallingMethod)
         {
@@ -186,8 +189,10 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
             UnityEngine.Debug.Log(Indent.ToString() + output);
             return Indent;
         }
+
         public static Indent LogCritical(string Message, Indent Indent = null)
-            => LogCritical(Message, (string)null, Indent);
+            => LogCritical(Message, (string)null, Indent)
+            ;
 
         public static Indent Log<T>(
             string Label,
@@ -207,7 +212,8 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
             Indent Indent = null,
             [CallerMemberName] string CallingMethod = ""
             )
-            => Log(Message, (string)null, Indent, CallingMethod);
+            => Log(Message, (string)null, Indent, CallingMethod)
+            ;
 
         public readonly struct ArgPair
         {
@@ -215,6 +221,7 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
 
             private readonly string Name;
             private readonly object Value;
+
             public ArgPair(string Name, object Value)
             {
                 this.Name = Name;
@@ -224,19 +231,26 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
             public override readonly string ToString()
                 => Name.IsNullOrEmpty() 
                 ? Value?.ToString() 
-                : Name + ": " + Value?.ToString();
+                : Name + ": " + Value?.ToString()
+                ;
 
             public Indent Log(Indent Indent, [CallerMemberName] string CallingMethod = "")
-                => Debug.Log(Name, Value, Indent ?? LastIndent, CallingMethod);
+                => Debug.Log(Name, Value, Indent ?? LastIndent, CallingMethod)
+                ;
+
             public Indent Log([CallerMemberName] string CallingMethod = "")
-                => Log(null, CallingMethod);
+                => Log(null, CallingMethod)
+                ;
+
             public Indent Log(int Offset, [CallerMemberName] string CallingMethod = "")
-                => Log(LastIndent[Offset], CallingMethod);
+                => Log(LastIndent[Offset], CallingMethod)
+                ;
 
             public override bool Equals(object obj)
                 => (obj is ArgPair argPairObj
                     && Equals(argPairObj))
-                || base.Equals(obj);
+                || base.Equals(obj)
+                ;
 
             public bool Equals(ArgPair Other)
             {
@@ -261,10 +275,12 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
         }
 
         public static ArgPair Arg(string Name, object Value)
-            => new(Name, Value);
+            => new(Name, Value)
+            ;
 
         public static ArgPair Arg(object Value)
-            => Arg(null, Value);
+            => Arg(null, Value)
+            ;
 
         public static Indent LogCaller(
             string MessageAfter,
@@ -294,6 +310,7 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
             }
             return Log(CallingTypeAndMethodNames(ConvertGenerics: true) + output, Indent, CallingMethod);
         }
+
         public static Indent LogCaller(
             Indent Indent = null,
             [CallerMemberName] string CallingMethod = "",
@@ -329,11 +346,13 @@ namespace UD_ChooseYourBodyPlan.Mod.Logging
             }
             return Log(CallingMethod + output, Indent, CallingMethod);
         }
+
         public static Indent LogMethod(
             Indent Indent = null,
             [CallerMemberName] string CallingMethod = "",
             params ArgPair[] ArgPairs)
-            => LogMethod(null, Indent, CallingMethod, ArgPairs);
+            => LogMethod(null, Indent, CallingMethod, ArgPairs)
+            ;
 
         public static Indent LogArgs(
             string MessageBefore,

@@ -300,6 +300,19 @@ namespace XRL.World.Parts
             return this;
         }
 
+        private bool IsNotDerivedAndNotInList(
+            GameObject Equipment,
+            GameObject Derived,
+            IList<GameObject> List,
+            bool CheckNatural = false
+            )
+            => Equipment != null
+            && Equipment != Derived
+            && (!CheckNatural
+                || Equipment.IsNatural())
+            && !List.Contains(Equipment)
+            ;
+
         public override bool AllowStaticRegistration()
             => true;
 
@@ -327,6 +340,7 @@ namespace XRL.World.Parts
             // Save some data here, so that it can be restored if necessary.
             return base.HandleEvent(E);
         }
+
         public override bool HandleEvent(RegenerateDefaultEquipmentEvent E)
         {
             ManageNaturalEquipment();
@@ -334,7 +348,8 @@ namespace XRL.World.Parts
             if (DoDerivedFrom
                 && !DoneDerivedFrom)
             {
-                var naturalEquipmentList = Event.NewGameObjectList();
+                var additionalList = Event.NewGameObjectList();
+                var allList = Event.NewGameObjectList();
                 GameObject derived = null;
                 foreach (var bodyPart in ParentObject.Body.LoopParts())
                 {
@@ -342,37 +357,44 @@ namespace XRL.World.Parts
 
                     // bodyPart.DefaultBehavior?.SetStringProperty("TemporaryDefaultBehavior", GetType().Name);
 
-                    naturalEquipmentList.AddIf(
-                        element: bodyPart.DefaultBehavior,
-                        conditional:
-                            go => bodyPart.DefaultBehavior != null
-                            && derived != bodyPart.DefaultBehavior
-                            && !naturalEquipmentList.Contains(bodyPart.DefaultBehavior)
-                        );
-                    naturalEquipmentList.AddIf(
-                        element: bodyPart.Equipped,
-                        conditional:
-                            go => bodyPart.Equipped != null
-                            && derived != bodyPart.Equipped
-                            && bodyPart.Equipped.IsNatural()
-                            && !naturalEquipmentList.Contains(bodyPart.Equipped)
-                        );
+                    if (bodyPart.DefaultBehavior is GameObject defaultBehavior)
+                    {
+                        if (IsNotDerivedAndNotInList(defaultBehavior, derived, additionalList))
+                            additionalList.Add(defaultBehavior);
+
+                        if (!allList.Contains(defaultBehavior))
+                            allList.Add(defaultBehavior);
+                    }
+
+                    if (bodyPart.Equipped is GameObject equipped)
+                    {
+                        if (IsNotDerivedAndNotInList(equipped, derived, additionalList, CheckNatural: true))
+                            additionalList.Add(equipped);
+
+                        if (!allList.Contains(equipped)
+                            && equipped.IsNatural())
+                            allList.Add(equipped);
+                    }
                 }
+
                 try
                 {
-                    WasDerivedFromEvent.Send(ParentObject, ParentObject, derived, null, naturalEquipmentList, GetType().Name);
+                    WasDerivedFromEvent.Send(ParentObject, ParentObject, derived, additionalList, allList, GetType().Name);
                 }
                 catch (Exception x)
                 {
                     Utils.Error(x);
                 }
-                try
+                foreach (var gameObject in allList)
                 {
-                    DerivationCreatedEvent.Send(derived, ParentObject, ParentObject, GetType().Name);
-                }
-                catch (Exception x)
-                {
-                    Utils.Error(x);
+                    try
+                    {
+                        DerivationCreatedEvent.Send(gameObject, ParentObject, ParentObject, GetType().Name);
+                    }
+                    catch (Exception x)
+                    {
+                        Utils.Error(x);
+                    }
                 }
                 DoneDerivedFrom = true;
             }

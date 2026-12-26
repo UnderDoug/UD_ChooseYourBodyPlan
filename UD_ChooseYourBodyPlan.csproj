@@ -12,5 +12,8 @@
     <EmbeddedResource Remove="obj\**" />
     <None Remove="obj\**" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Mod\Common\TextElementDelegates\" />
+  </ItemGroup>
   <Import Project="../Mods.csproj" />
 </Project>

@@ -27,7 +27,7 @@ namespace UD_ChooseYourBodyPlan.Mod
         [UD_DebugRegistry]
         public static void doDebugRegistry(DebugMethodRegistry Registry)
             => Registry.RegisterEach(
-                Type: typeof(UD_ChooseYourBodyPlan.Mod.Extensions),
+                Type: typeof(BodyPlan),
                 MethodNameValues: new()
                 {
                     { nameof(GetNaturalEquipmentStatsString), false },

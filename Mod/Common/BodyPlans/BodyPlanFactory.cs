@@ -312,7 +312,7 @@ namespace UD_ChooseYourBodyPlan.Mod
         {
             using Indent indent = new(1);
             Debug.LogCaller(indent);
-            Load(ref TextElementsByName);
+            LoadFromDataBucket(ref TextElementsByName);
             TextElementsInitialized = true;
         }
 
@@ -320,7 +320,7 @@ namespace UD_ChooseYourBodyPlan.Mod
         {
             using Indent indent = new(1);
             Debug.LogCaller(indent);
-            Load(ref TransformationDataByAnatomyName);
+            LoadFromDataBucket(ref TransformationDataByAnatomyName);
             TransformationDataInitialized = true;
         }
 
@@ -329,7 +329,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             using Indent indent = new(1);
             Debug.LogCaller(indent);
             LoadBaseBodyPlanEntries();
-            Load(ref BodyPlanEntryByAnatomyName);
+            LoadFromDataBucket(ref BodyPlanEntryByAnatomyName);
 
             Debug.Log("Final Body Plan Entries:", Indent: indent[1]);
             foreach (var bodyPlan in BodyPlanEntryByAnatomyName?.Values ?? Enumerable.Empty<BodyPlanEntry>())
@@ -343,12 +343,12 @@ namespace UD_ChooseYourBodyPlan.Mod
             using Indent indent = new(1);
             Debug.LogCaller(indent);
             LoadFromCategoryIDs();
-            Load(ref AnatomyCategoryEntryByCategoryName);
+            LoadFromDataBucket(ref AnatomyCategoryEntryByCategoryName);
             AssignCategoryEntries();
             AnatomyCategoryEntriesInitialized = true;
         }
 
-        public void Load<T>(ref Dictionary<string, T> CacheByName)
+        public void LoadFromDataBucket<T>(ref Dictionary<string, T> CacheByName)
             where T : ILoadFromDataBucket<T>, new()
         {
             using Indent indent = new(1);

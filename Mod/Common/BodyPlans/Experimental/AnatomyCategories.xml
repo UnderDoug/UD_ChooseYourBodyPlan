@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ud_anatomycategories>
+  <ud_anatomycategory Name="Default" Color="W" />
+  
+  <ud_anatomycategory Name="Animal" Color="w" />
+  
+  <ud_anatomycategory Name="Extradimensional" Shader="extradimensional" Color="O" />
+
+  <ud_anatomycategory Name="Leather">
+    <displayname>Leather</displayname>
+    <shader Type="sequence" Colors="w-r-w" Color="w" />
+  </ud_anatomycategory>
+
+  <ud_anatomycategory Name="Light" Color="W">
+    <displayname>Light</displayname>
+    <shader Type="sequence" Colors="y-W-y-Y" />
+  </ud_anatomycategory>
+
+</ud_anatomycategories>

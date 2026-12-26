@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ud_bodyplans>
+  <ud_bodyplan Name="BaseBodyPlan">
+
+  </ud_bodyplan>
+
+  <!--object Name="UD_CYBP_BaseBodyPlanEntry" Inherits="DataBucket">
+    <tag Name="Anatomy" Value="UNDEFINED" />
+    <tag Name="Merge" Value="Soft" />
+    <tag Name="RandomWeight" Value="10" />
+    <tag Name="BaseObject" Value="*noinherit" />
+    <tag Name="Option.DisallowTrueKinUnless" Value="UD_ChooseYourBodyPlan_EnableBodyPlansForTK==Yes" />
+    <tag Name="Option.DisallowCrossOrganicMechanicalUnless" Value="UD_ChooseYourBodyPlan_EnableBodyPlansThatCrossOrganicMechanical==Yes" />
+    <tag Name="TextElements.Mechanical" />
+    <tag Name="TextElements.Organic" />
+  </object>
+  <object Name="UD_CYBP_BodyPlanEntry UD_CYBP_NoEntry" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="Anatomy" Value="UD_CYBP_NoEntry" />
+    <tag Name="Merge" Value="Fill" />
+    <tag Name="NoEntry" />
+    <tag Name="NoList" Value="*noinherit" />
+  </object>
+
+  <object Name="UD_CYBP_BaseRestrictedBodyPlan" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="BaseObject" Value="*noinherit" />
+    <tag Name="Restricted" />
+  </object>
+
+  <object Name="UD_CYBP_BaseDifficultBodyPlan" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="TextElements.Difficult" />
+    <tag Name="RandomWeight" Value="1" />
+    <tag Name="BaseObject" Value="*noinherit" />
+  </object>
+
+  <object Name="UD_CYBP_BodyPlanEntry AirWell" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="Anatomy" Value="AirWell" />
+    <tag Name="BasedOnBlueprint" Value="Air Well" />
+    <part Name="Render" Tile="Items/sw_airwell.bmp" RenderString="233" ColorString="&amp;y" DetailColor="Y" />
+  </object>
+  
+  <object Name="UD_CYBP_BodyPlanEntry HumanoidOctohedron" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="Anatomy" Value="HumanoidOctohedron" />
+    <tag Name="BasedOnBlueprint" Value="BaseTau" />
+    <part Name="Render" Tile="Creatures/sw_tau_body.bmp"
+          RenderString="198" ColorString="&amp;m" TileColor="&amp;b" DetailColor="m" />
+  </object-->
+  
+</ud_bodyplans>

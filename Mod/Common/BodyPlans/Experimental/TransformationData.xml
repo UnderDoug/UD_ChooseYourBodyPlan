@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ud_transformationdata>
+  <ud_transformationdatum Name="BaseEntry">
+    <base NoInherit="true" />
+    <option ID="UD_ChooseYourBodyPlan_EnableBodyPlansAvailableViaRecipe" />
+    <textelements Name="Transformation" />
+  </ud_transformationdatum>
+  
+  <ud_transformationdatum Name="CloacaSurprise" Inherits="BaseEntry">
+    <anatomy>SlugWithHands</anatomy>
+    <recipe>CloacaSurprise</recipe>
+    <render Tile="Creatures/sw_slog.bmp" RenderString="Q" TileColor="&amp;M" DetailColor="G" />
+    <species>slug</species>
+    <eatenproperty>AteCloacaSurprise</eatenproperty>
+    <mutations>
+      <mutation Name="Bilge Sphincter" Color="w" />
+    </mutations>
+  </ud_transformationdatum>
+  
+  <ud_transformationdatum Name="CrystalDelight" Inherits="BaseEntry">
+    <anatomy>HumanoidOctohedron</anatomy>
+    <recipe>CrystalDelight</recipe>
+    <render>
+      <tile>Creatures/sw_crystal_body.png</tile>
+      <renderstring>µ</renderstring>
+      <tilecolor>&amp;Y</tilecolor>
+      <detailcolor>m</detailcolor>
+    </render>
+    <species>crystal</species>
+    <eatenproperty>AteCrystalDelight</eatenproperty>
+    <mutations>
+      <mutation Name="Crystallinity" Color="C" />
+    </mutations>
+  </ud_transformationdatum>
+  
+</ud_transformationdata>

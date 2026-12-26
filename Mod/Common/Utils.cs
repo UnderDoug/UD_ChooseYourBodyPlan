@@ -155,17 +155,20 @@ namespace UD_ChooseYourBodyPlan.Mod
 		public static bool EitherNull<Tx, Ty>(
 			[NotNullWhen(false)] Tx X,
 			[NotNullWhen(false)] Ty Y,
-			out bool AreEqual)
+			out bool AreEqual
+            )
 		{
 			AreEqual = (X is null) == (Y is null);
 			return X is null
-				|| Y is null;
+				|| Y is null
+                ;
 		}
 
 		public static bool EitherNull<Tx, Ty>(
 			[NotNullWhen(false)] Tx X,
 			[NotNullWhen(false)] Ty Y,
-			out int Comparison)
+			out int Comparison
+            )
 		{
 			Comparison = 0;
 
@@ -190,14 +193,16 @@ namespace UD_ChooseYourBodyPlan.Mod
 		public static bool EitherNullOrEmpty<Tx, Ty>(
 			[NotNullWhen(false)] Tx[] X,
 			[NotNullWhen(false)] Ty[] Y,
-			out bool AreEqual)
+			out bool AreEqual
+            )
 		{
 			if (EitherNull(X, Y, out AreEqual))
 				return AreEqual;
 
 			AreEqual = (X.Length > 0) == (Y.Length > 0);
 			return X.Length > 0
-				|| Y.Length > 0;
+				|| Y.Length > 0
+                ;
 		}
 
 		public static string GetTile(GameObjectBlueprint Blueprint)

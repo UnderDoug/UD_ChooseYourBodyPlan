@@ -24,6 +24,7 @@ using XRL.CharacterBuilds.Qud;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
+    [HasModSensitiveStaticCache]
     public static class Extensions
 	{
 		#region Debug Registration
@@ -117,17 +118,24 @@ namespace UD_ChooseYourBodyPlan.Mod
 		}
 
 		public static bool None<T>([NotNullWhen(true)] this IEnumerable<T> Enumberable, Predicate<T> Where)
-			=> !Enumberable.Any(Where?.ToFunc());
+			=> !Enumberable.Any(Where?.ToFunc())
+            ;
 
 		public static Func<T, bool> ToFunc<T>(this Predicate<T> Filter, bool ThrowIfNull = false)
 		{
-			if (Filter == null && ThrowIfNull)
+			if (Filter == null
+                && ThrowIfNull)
 				throw new ArgumentNullException(
 					paramName: nameof(Filter),
 					message: "cannot be null if " + nameof(ThrowIfNull) + " is set to " + ThrowIfNull.ToString());
 
-			return Input => Filter == null || Filter(Input);
-		}
+            return delegate (T Input)
+            {
+                return Filter == null
+                    || Filter(Input)
+                    ;
+            };
+        }
 
 		public static bool InheritsFrom(
 			[NotNullWhen(true)] this Type Type,
@@ -148,7 +156,8 @@ namespace UD_ChooseYourBodyPlan.Mod
 			? Enumerable.Aggregate(
 				seed: "",
 				func: (a, n) => a + (!a.IsNullOrEmpty() ? Delimiter : null) + n.ToString())
-			: null;
+			: null
+            ;
 
 		public static string ValueUnits(this TimeSpan Duration)
 		{
@@ -1065,6 +1074,32 @@ namespace UD_ChooseYourBodyPlan.Mod
 			return count;
 		}
 
+        [ModSensitiveStaticCache(CreateEmptyInstance = true)]
+        public static Dictionary<string, bool> WarnedOnceMessageCache = new();
+        private static void WarnOnce(string Prefix, string MessageOnce)
+        {
+            if (WarnedOnceMessageCache.GetValue(MessageOnce))
+                return;
+
+            if (MessageOnce != null)
+                WarnedOnceMessageCache[MessageOnce] = true;
+
+            MetricsManager.LogModWarning(ThisMod, $"{Prefix}{MessageOnce}");
+        }
+
+        [ModSensitiveStaticCache(CreateEmptyInstance = true)]
+        public static Dictionary<string, bool> ErroredOnceMessageCache = new();
+        private static void ErrorOnce(string Prefix, string MessageOnce, Exception X = null)
+        {
+            if (ErroredOnceMessageCache.GetValue(MessageOnce))
+                return;
+
+            if (MessageOnce != null)
+                ErroredOnceMessageCache[MessageOnce] = true;
+
+            MetricsManager.LogModError(ThisMod, $"{Prefix}{MessageOnce}{(X != null ? $": {X}" : null)}");
+        }
+
 		public static List<GameObjectBlueprint> SafelyGetBlueprintsInheritingFrom(this GameObjectFactory Factory, string Name, bool ExcludeBase = true)
 		{
 			List<GameObjectBlueprint> outputList = new();
@@ -1076,11 +1111,13 @@ namespace UD_ChooseYourBodyPlan.Mod
 
 			return outputList;
 		}
+
 		public static List<string> InheritanceRoots => new()
 		{
 			nameof(Object),
 			"SultanMuralController",
 		};
+
 		public static bool InheritsFromSafe(this GameObjectBlueprint GameObjectBlueprint, string what)
 		{
 			string parentBlueprint = GameObjectBlueprint.Inherits;
@@ -1094,10 +1131,9 @@ namespace UD_ChooseYourBodyPlan.Mod
 				if (parentBlueprint.IsNullOrEmpty()
 					&& !InheritanceRoots.Contains(inherits))
 				{
-					MetricsManager.LogModWarning(ThisMod,
-						$"{nameof(Extensions)}.{nameof(InheritsFromSafe)}(\"{what}\"):" +
-						$" bluprint ancestor \"{inherits}\" does not exist in blueprint list." +
-						$" The first mention of this blueprint in this log should reveal the mod with this inheritance issue.");
+                    WarnOnce($"{nameof(Extensions)}.{nameof(InheritsFromSafe)}(\"{what}\"): ",
+						$"bluprint ancestor \"{inherits}\" does not exist in blueprint list. " +
+						$"The first mention of this blueprint in this log should reveal the mod with this inheritance issue.");
 				}
 			}
 			return false;
