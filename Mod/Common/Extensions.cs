@@ -26,7 +26,7 @@ using XRL.World.Text;
 namespace UD_ChooseYourBodyPlan.Mod
 {
     [HasModSensitiveStaticCache]
-    public static class Extensions
+    public static partial class Extensions
 	{
 		#region Debug Registration
 		[UD_DebugRegistry]
