@@ -1,8 +1,13 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 
 using XRL;
 using XRL.CharacterBuilds;
 using XRL.CharacterBuilds.Qud;
+using XRL.Formatting;
+using XRL.Reflection;
+using XRL.Rules;
+using XRL.World;
 
 namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
 {
@@ -46,6 +51,25 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
 
             if (SubtypeModuleData?.Entry is SubtypeEntry subtypeEntry)
                 Utils.EmbarkingSubtypeBody = subtypeEntry.BodyObject;
+        }
+
+        public static void ProcessGamePartBlueprint(GameObject Player, GamePartBlueprint PartBlueprint)
+        {
+            if (PartBlueprint.T == null)
+            {
+                Utils.Error($"Unknown part {PartBlueprint.Name}!");
+                return;
+            }
+            if (PartBlueprint.ChanceOneIn == 1
+                || Stat.Random(1, PartBlueprint.ChanceOneIn) == 1)
+            {
+                var partInstance = GamePartBlueprint.PartReflectionCache.CacheByType.GetValue(PartBlueprint.T)?.GetInstance()
+                    ?? (Activator.CreateInstance(PartBlueprint.T) as IPart);
+
+                partInstance.ParentObject = Player;
+                PartBlueprint.InitializePartInstance(partInstance);
+                Player.AddPart(partInstance, Creation: true);
+            }
         }
     }
 }

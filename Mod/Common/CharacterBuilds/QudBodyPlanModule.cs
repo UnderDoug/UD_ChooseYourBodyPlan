@@ -284,7 +284,8 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
                     {
                         var managedNaturalEquipmentPart = player.RequirePart<UD_CYBP_BodyPlanNaturalEquipment>();
                         foreach (var partBlueprint in managedNaturalEquipmentList)
-                            managedNaturalEquipmentPart.MergeFrom(partBlueprint);
+                            if (managedNaturalEquipmentPart.MergeFrom(partBlueprint))
+                                break;
 
                         managedNaturalEquipmentPart
                             .ManageNaturalEquipment()
@@ -292,29 +293,8 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
                     }
 
                     if (!selectionEntry.AddsParts.IsNullOrEmpty())
-                    {
                         foreach ((var _, var partBlueprint) in selectionEntry.AddsParts)
-                        {
-                            if (partBlueprint.T == null)
-                            {
-                                Utils.Error($"Unknown part {partBlueprint.Name}!");
-                                continue;
-                            }
-
-                            var partInstance = partBlueprint.Reflector?.GetInstance()
-                                ?? (Activator.CreateInstance(partBlueprint.T) as IPart);
-
-                            partInstance.ParentObject = player;
-
-                            partBlueprint.InitializePartInstance(partInstance);
-                            player.AddPart(partInstance, Creation: true);
-
-                            if (partBlueprint.TryGetParameter("Builder", out string builderName)
-                                && ModManager.ResolveType("XRL.World.PartBuilders", builderName) is Type builderType
-                                && Activator.CreateInstance(builderType) is IPartBuilder builder)
-                                builder.BuildPart(partInstance);
-                        }
-                    }
+                            ProcessGamePartBlueprint(player, partBlueprint);
 
                     if (selectionEntry.WantsDerivedFrom)
                     {

@@ -442,11 +442,13 @@ namespace UD_ChooseYourBodyPlan.Mod
         public static StreamWriter WriteLine2(this StreamWriter Writer, string Value, int Indent = 0)
         {
             if (Indent > 0)
-                Value = " ".ThisManyTimes(Indent * 2) + Value;
-            Writer.Write(Value + "\n");
+                Value = $"{" ".ThisManyTimes(Indent * 2)}{Value}";
+            Writer.Write(Value);
+            Writer.WriteLine();
             UnityEngine.Debug.Log(Value);
             return Writer;
         }
+
         public static StreamWriter WriteLine2If(this StreamWriter Writer, bool Condition, string Value, int Indent = 0)
         {
             if (Condition)
@@ -483,7 +485,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             int count = attributes.Count();
             for (int i = 0; i < count; i++)
             {
-                bool space = !AutoClose && i == count - 1;
+                bool space = (!AutoClose && i == count - 1) || i < count - 1;
                 tB.AppendAttribute(attributes[i], space ? " " : null);
             }
 

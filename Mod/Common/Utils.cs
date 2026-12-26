@@ -483,9 +483,18 @@ namespace UD_ChooseYourBodyPlan.Mod
                     && (parameterParts.Length - 1) > indexOfA + 1)
                 {
                     forAnatomy = parameterParts[indexOfA + 1];
+                    if (forAnatomy.StartsWith("'"))
+                    {
+                        for (int i = indexOfA + 2; i < parameterParts.Length && !forAnatomy.EndsWith("'"); i++)
+                            forAnatomy += $" {parameterParts[i]}";
+                    }
+                    if (forAnatomy.StartsWith("'")
+                        && forAnatomy.EndsWith("'"))
+                        forAnatomy = forAnatomy[1..^1];
                 }
 
-                if (Anatomies.AnatomyList.Any(a => a.Name.EqualsNoCase(forAnatomy)))
+                if (forAnatomy.IsNullOrEmpty()
+                    || !Anatomies.AnatomyList.Any(a => a.Name.EqualsNoCase(forAnatomy)))
                 {
                     using var options = ScopeDisposedList<string>.GetFromPool();
                     options.Add("All");
@@ -498,7 +507,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                     }
 
                     Popup.PickOption(
-                        Title: "For which anatomy?",
+                        Title: $"For which anatomy?{(!forAnatomy.IsNullOrEmpty() ? $"\n\nEntered anatomy \"{forAnatomy}\" wasn't found." : null)}",
                         Options: options,
                         Hotkeys: hotkeys,
                         OnResult: i =>
@@ -514,7 +523,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                 do
                 {
                     modPrefix = Popup.AskString(
-                        Message: "Enter you mod prefix (leave blank for none, escape to cancel)",
+                        Message: "Enter your mod prefix (leave blank for none, escape to cancel)",
                         Default: modPrefix,
                         ReturnNullForEscape: true);
 
@@ -569,16 +578,17 @@ namespace UD_ChooseYourBodyPlan.Mod
                 if (modPrefix == "")
                     modPrefix = null;
 
-                if (Popup.ShowYesNo("There are literal thousands of eligible blueprints.\n\n" +
+                if (Popup.ShowYesNo("There are literal thousands of potentially eligible blueprints.\n\n" +
                     "If you haven't selected a specific anatomy, this operation may take some time, " +
                     "and the resultant file will be quite long.\n\n" +
                     "Picking specific objects out into a separate file is recommended.\n\nAre you sure?") != DialogResult.Yes)
                     return false;
 
                 string inherits = Const.BODYPLAN_ENTRY_BLUEPRINT;
-                if (new StreamWriter($"{UD_CYBP_Output}{forAnatomy}.xml") is StreamWriter writer)
+                string filePath = $"{UD_CYBP_Output}{(forAnatomy.IsNullOrEmpty() ? null : $"_{forAnatomy}")}.xml";
+                if (new StreamWriter(filePath) is StreamWriter writer)
                 {
-                    using (var anatomyChoices = ScopeDisposedList<BodyPlanEntry>.GetFromPoolFilledWith(BodyPlanChoices))
+                    using (var anatomyChoices = ScopeDisposedList<BodyPlanEntry>.GetFromPoolFilledWith(BodyPlanChoices.Where(c => forAnatomy.IsNullOrEmpty() || c.AnatomyName == forAnatomy)))
                     {
                         Log("-".ThisManyTimes(25));
                         writer.WriteLine2("<?xml version=\"1.0\" encoding=\"utf-8\" ?>")
@@ -589,11 +599,8 @@ namespace UD_ChooseYourBodyPlan.Mod
                         {
                             if (anatomyChoices[i]?.Anatomy is Anatomy anatomy)
                             {
-                                if (!forAnatomy.IsNullOrEmpty()
-                                    && anatomy.Name != forAnatomy)
-                                    continue;
-
-                                if (i > 0)
+                                if (anatomyChoices.Count > 1
+                                    || i > 0)
                                     writer.WriteLine2("");
 
                                 writer.WriteLine2($"<!-- {anatomy.Name} -->", Indent: 1);
@@ -660,12 +667,15 @@ namespace UD_ChooseYourBodyPlan.Mod
                                 }
                             }
                         }
+                        if (anatomyChoices.Count > 1)
+                            writer.WriteLine2("");
                         writer.WriteLine2("</objects>");
                         Log("-".ThisManyTimes(25));
                     }
                     writer.Flush();
                     writer.Dispose();
                 }
+                Popup.Show($"Body plans from blueprints written!\n\nFile location:\n\"{DataManager.SanitizePathForDisplay(filePath)}\"");
                 return true;
             }
             return false;

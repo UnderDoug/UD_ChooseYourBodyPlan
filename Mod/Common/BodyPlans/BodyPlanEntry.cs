@@ -348,17 +348,9 @@ namespace UD_ChooseYourBodyPlan.Mod
 
             AddsParts = new();
             if (!Source.AddsParts.IsNullOrEmpty())
-            {
                 foreach ((var partName, var partBlueprint) in Source.AddsParts)
-                {
                     if (!partName.IsNullOrEmpty())
-                    {
-                        var partBlueprintCopy = new GamePartBlueprint(partName);
-                        partBlueprintCopy.CopyFrom(partBlueprint);
-                        AddsParts.Add(partName, partBlueprintCopy);
-                    }
-                }
-            }
+                        AddsParts.Add(partName, partBlueprint);
 
             NaturalEquipment = new();
             if (!Source.NaturalEquipment.IsNullOrEmpty())
@@ -673,14 +665,8 @@ namespace UD_ChooseYourBodyPlan.Mod
             AddsParts ??= new();
             AddsParts.Clear();
             foreach ((var partName, var partBlueprint) in Other.AddsParts)
-            {
                 if (!partName.IsNullOrEmpty())
-                {
-                    var partBlueprintCopy = new GamePartBlueprint(partName);
-                    partBlueprintCopy.CopyFrom(partBlueprint);
-                    AddsParts.Add(partName, partBlueprintCopy);
-                }
-            }
+                    AddsParts.Add(partName, partBlueprint);
 
             NaturalEquipment ??= new();
             NaturalEquipment.Clear();
@@ -740,15 +726,9 @@ namespace UD_ChooseYourBodyPlan.Mod
 
             AddsParts ??= new();
             foreach ((var partName, var partBlueprint) in Other.AddsParts)
-            {
                 if (!partName.IsNullOrEmpty())
-                {
                     if (!AddsParts.ContainsKey(partName))
-                        AddsParts[partName] = new GamePartBlueprint(partName);
-
-                    AddsParts[partName].CopyFrom(partBlueprint);
-                }
-            }
+                        AddsParts[partName] = partBlueprint;
 
             NaturalEquipment ??= new();
             if (!Other.NaturalEquipment.IsNullOrEmpty())
@@ -802,13 +782,9 @@ namespace UD_ChooseYourBodyPlan.Mod
 
             AddsParts ??= new();
             foreach ((var partName, var partBlueprint) in Other.AddsParts)
-            {
                 if (!partName.IsNullOrEmpty())
-                {
                     if (AddsParts.ContainsKey(partName))
-                        AddsParts[partName].CopyFrom(partBlueprint);
-                }
-            }
+                        AddsParts[partName] = partBlueprint;
 
             NaturalEquipment ??= new();
             if (!Other.NaturalEquipment.IsNullOrEmpty())
@@ -863,7 +839,8 @@ namespace UD_ChooseYourBodyPlan.Mod
                     && BodyPlanFactory.Factory?.ModInfoByAnatomy is StringMap<ModInfo> modInfoByAnatomy
                     && modInfoByAnatomy.TryGetValue(AnatomyName, out var originMod))
                 {
-                    Utils.Warn($"No {nameof(BodyPlanRender)} defined for {nameof(BodyPlanEntry)} {AnatomyName}, which is from {originMod.DisplayTitleStripped}; If you're the author of that mod and want to control how this anatomy appears during chargen, wish for \"UD_CYBP bodyplans from blueprints -a {AnatomyName}\", and then look for a newly generated{DataManager.SanitizePathForDisplay($"{Utils.UD_CYBP_Output}{AnatomyName}.xml")} to get some examples to use as a starting point.");
+                    string anatomyNameWish = AnatomyName.Contains(" ") ? $"'{AnatomyName}'" : AnatomyName;
+                    Utils.Warn($"No {nameof(BodyPlanRender)} defined for {nameof(BodyPlanEntry)} {AnatomyName}, which is from {originMod.DisplayTitleStripped}; If you're the author of that mod and want to control how this anatomy appears during chargen, wish for \"UD_CYBP bodyplans from blueprints -a {anatomyNameWish}\" (include single quotes if anatomy has spaces), and then look for a newly generated{DataManager.SanitizePathForDisplay($"{Utils.UD_CYBP_Output}_{AnatomyName}.xml")} to get some examples to use as a starting point.");
                 }
             }
             return Render;
