@@ -463,7 +463,7 @@ namespace UD_ChooseYourBodyPlan.Mod
 
 		#region Wishes
 
-		public static string UD_CYBP_Output => DataManager.SavePath("UD_CYBP_BodyPlans.xml");
+		public static string UD_CYBP_Output => DataManager.SavePath("UD_CYBP_BodyPlans");
 
         public static List<BodyPlanEntry> BodyPlanChoices => BodyPlanFactory.Factory?.BodyPlanEntryByAnatomyName?.Values?.ToList();
 
@@ -476,25 +476,37 @@ namespace UD_ChooseYourBodyPlan.Mod
                 bool IncludeName = result == DialogResult.Yes;
 
                 string forAnatomy = null;
-                using var options = ScopeDisposedList<string>.GetFromPool();
-                options.Add("All");
-                using var hotkeys = ScopeDisposedList<char>.GetFromPool();
-                hotkeys.Add(default);
-                foreach (var anatomy in Anatomies.AnatomyList)
+                if (!Parameters.IsNullOrEmpty()
+                    && Parameters.Split(" ") is string[] parameterParts
+                    && parameterParts.IndexOf("-a") is int indexOfA
+                    && indexOfA > -1
+                    && (parameterParts.Length - 1) > indexOfA + 1)
                 {
-                    options.Add(anatomy.Name);
-                    hotkeys.Add(default);
+                    forAnatomy = parameterParts[indexOfA + 1];
                 }
 
-                Popup.PickOption(
-                    Title: "For which anatomy?",
-                    Options: options,
-                    Hotkeys: hotkeys,
-                    OnResult: i =>
+                if (Anatomies.AnatomyList.Any(a => a.Name.EqualsNoCase(forAnatomy)))
+                {
+                    using var options = ScopeDisposedList<string>.GetFromPool();
+                    options.Add("All");
+                    using var hotkeys = ScopeDisposedList<char>.GetFromPool();
+                    hotkeys.Add(default);
+                    foreach (var anatomy in Anatomies.AnatomyList)
                     {
-                        if (i > 0) forAnatomy = Anatomies.AnatomyList[i - 1]?.Name;
-                    },
-                    AllowEscape: true);
+                        options.Add(anatomy.Name);
+                        hotkeys.Add(default);
+                    }
+
+                    Popup.PickOption(
+                        Title: "For which anatomy?",
+                        Options: options,
+                        Hotkeys: hotkeys,
+                        OnResult: i =>
+                        {
+                            if (i > 0) forAnatomy = Anatomies.AnatomyList[i - 1]?.Name;
+                        },
+                        AllowEscape: true);
+                }
 
                 var prefixResult = DialogResult.No;
                 string modPrefix = "";
@@ -564,13 +576,13 @@ namespace UD_ChooseYourBodyPlan.Mod
                     return false;
 
                 string inherits = Const.BODYPLAN_ENTRY_BLUEPRINT;
-                if (new StreamWriter($"{forAnatomy}{UD_CYBP_Output}") is StreamWriter writer)
+                if (new StreamWriter($"{UD_CYBP_Output}{forAnatomy}.xml") is StreamWriter writer)
                 {
                     using (var anatomyChoices = ScopeDisposedList<BodyPlanEntry>.GetFromPoolFilledWith(BodyPlanChoices))
                     {
                         Log("-".ThisManyTimes(25));
                         writer.WriteLine2("<?xml version=\"1.0\" encoding=\"utf-8\" ?>")
-                            .WriteLine2("<objects>");
+                            .WriteLine2("<objects encoding=\"utf-8\">");
 
                         var attributes = new Dictionary<string, object>();
                         for (int i = 0; i < anatomyChoices.Count; i++)

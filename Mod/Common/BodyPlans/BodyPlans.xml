@@ -539,9 +539,9 @@
     <part Name="Render" Tile="Creatures/sw_kraken.bmp" RenderString="W" ColorString="&amp;Y" DetailColor="y" />
   </object>
 
-  <object Name="UD_CYBP_BodyPlanEntry Kernalmethod_Pets_LimbBall" Inherits="UD_CYBP_BaseBodyPlanEntry">
-    <tag Name="Anatomy" Value="Kernalmethod_Pets_LimbBall" />
-    <tag Name="DisplayName" Value ="Limb Ball"/>
+  <object Name="UD_CYBP_BodyPlanEntry Kernelmethod_Pets_LimbBall" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="Anatomy" Value="Kernelmethod_Pets_LimbBall" />
+    <tag Name="DisplayName" Value="Limb-Ball"/>
     <tag Name="BasedOnBlueprint" Value="Kernelmethod_Pets_Limb Ball" />
     <part Name="Render" Tile="Kernelmethod_Pets/ChimericLimbBall.png"
           ColorString="&amp;w" RenderString="h"

@@ -857,8 +857,15 @@ namespace UD_ChooseYourBodyPlan.Mod
                 return Transformation.Render;
 
             if (Render?.IsEmpty() is not false)
+            {
                 Render = new(GetExampleBlueprint(), false);
-
+                if (BodyPlanFactory.Factory?.ModdedAnatomiesFound is true
+                    && BodyPlanFactory.Factory?.ModInfoByAnatomy is StringMap<ModInfo> modInfoByAnatomy
+                    && modInfoByAnatomy.TryGetValue(AnatomyName, out var originMod))
+                {
+                    Utils.Warn($"No {nameof(BodyPlanRender)} defined for {nameof(BodyPlanEntry)} {AnatomyName}, which is from {originMod.DisplayTitleStripped}; If you're the author of that mod and want to control how this anatomy appears during chargen, wish for \"UD_CYBP bodyplans from blueprints -a {AnatomyName}\", and then look for a newly generated{DataManager.SanitizePathForDisplay($"{Utils.UD_CYBP_Output}{AnatomyName}.xml")} to get some examples to use as a starting point.");
+                }
+            }
             return Render;
         }
 
