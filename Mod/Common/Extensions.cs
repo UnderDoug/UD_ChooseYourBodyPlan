@@ -21,6 +21,7 @@ using UD_ChooseYourBodyPlan.Mod.Logging;
 using static UD_ChooseYourBodyPlan.Mod.Utils;
 using static UD_ChooseYourBodyPlan.Mod.Const;
 using XRL.CharacterBuilds.Qud;
+using XRL.World.Text;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
@@ -318,11 +319,22 @@ namespace UD_ChooseYourBodyPlan.Mod
             => Count.Aggregate(SB, (a, n) => a.AppendLine())
             ;
 
+        public static TextBuilder AppendLines(this TextBuilder TB, int Count)
+            => Count.Aggregate(TB, (a, n) => a.AppendLine())
+            ;
+
         public static StringBuilder AppendDamage(this StringBuilder SB, string Damage)
             => SB.AppendColored("r", DMG.ToString()).Append(Damage)
             ;
         public static StringBuilder AppendDamage(this StringBuilder SB, string Color, string Damage)
             => SB.AppendColored("r", DMG.ToString()).AppendColored(Color, Damage)
+            ;
+
+        public static TextBuilder AppendDamage(this TextBuilder TB, string Damage)
+            => TB.AppendColored("r", DMG.ToString()).Append(Damage)
+            ;
+        public static TextBuilder AppendDamage(this TextBuilder TB, string Color, string Damage)
+            => TB.AppendColored("r", DMG.ToString()).AppendColored(Color, Damage)
             ;
 
         public static string PVCapOrInfinity(this int PVCap)
@@ -331,19 +343,39 @@ namespace UD_ChooseYourBodyPlan.Mod
             : INFT.ToString()
             ;
         public static StringBuilder AppendPVCap(this StringBuilder SB, int PVCap)
-            => SB.AppendColored("K", PVCap.PVCapOrInfinity());
+            => SB.AppendColored("K", PVCap.PVCapOrInfinity())
+            ;
+        public static TextBuilder AppendPVCap(this TextBuilder TB, int PVCap)
+            => TB.AppendColored("K", PVCap.PVCapOrInfinity())
+            ;
 
         public static StringBuilder AppendPV(this StringBuilder SB, string SymbolColor, int PV, int PVCap)
             => (!SymbolColor.IsNullOrEmpty()
-                ? SB.AppendColored(SymbolColor, Const.PV.ToString())
+                ? (StringBuilder)SB.AppendColored(SymbolColor, Const.PV.ToString())
                 : SB.Append(Const.PV.ToString()))
             .Append(PV)
             .AppendPVCap(PVCap)
             ;
         public static StringBuilder AppendPV(this StringBuilder SB, string SymbolColor, string Color, int PV, int PVCap)
             => (!SymbolColor.IsNullOrEmpty()
-                ? SB.AppendColored(SymbolColor, Const.PV.ToString())
+                ? (StringBuilder)SB.AppendColored(SymbolColor, Const.PV.ToString())
                 : SB.Append(Const.PV))
+            .AppendColored(Color, PV.ToString())
+            .AppendColored("K", "/")
+            .AppendPVCap(PVCap)
+            ;
+
+        public static TextBuilder AppendPV(this TextBuilder TB, string SymbolColor, int PV, int PVCap)
+            => (!SymbolColor.IsNullOrEmpty()
+                ? TB.AppendColored(SymbolColor, Const.PV.ToString())
+                : TB.Append(Const.PV.ToString()))
+            .Append(PV)
+            .AppendPVCap(PVCap)
+            ;
+        public static TextBuilder AppendPV(this TextBuilder TB, string SymbolColor, string Color, int PV, int PVCap)
+            => (!SymbolColor.IsNullOrEmpty()
+                ? TB.AppendColored(SymbolColor, Const.PV.ToString())
+                : TB.Append(Const.PV))
             .AppendColored(Color, PV.ToString())
             .AppendColored("K", "/")
             .AppendPVCap(PVCap)
@@ -356,11 +388,25 @@ namespace UD_ChooseYourBodyPlan.Mod
             => SB.AppendColored("b", Const.AV.ToString()).AppendColored(Color, AV.ToString())
             ;
 
+        public static TextBuilder AppendAV(this TextBuilder TB, int AV)
+            => TB.AppendColored("b", Const.AV.ToString()).Append(AV)
+            ;
+        public static TextBuilder AppendAV(this TextBuilder TB, string Color, int AV)
+            => TB.AppendColored("b", Const.AV.ToString()).AppendColored(Color, AV.ToString())
+            ;
+
         public static StringBuilder AppendDV(this StringBuilder SB, int DV)
             => SB.AppendColored("K", Const.DV.ToString()).Append(DV)
             ;
         public static StringBuilder AppendDV(this StringBuilder SB, string Color, int DV)
             => SB.AppendColored("K", Const.DV.ToString()).AppendColored(Color, DV.ToString())
+            ;
+
+        public static TextBuilder AppendDV(this TextBuilder TB, int DV)
+            => TB.AppendColored("K", Const.DV.ToString()).Append(DV)
+            ;
+        public static TextBuilder AppendDV(this TextBuilder TB, string Color, int DV)
+            => TB.AppendColored("K", Const.DV.ToString()).AppendColored(Color, DV.ToString())
             ;
 
         public static StringBuilder AppendArmor(this StringBuilder SB, int AV, int DV)
@@ -370,12 +416,21 @@ namespace UD_ChooseYourBodyPlan.Mod
             => SB.AppendAV(Color, AV).Append(' ').AppendDV(Color, DV)
             ;
 
+        public static TextBuilder AppendArmor(this TextBuilder TB, int AV, int DV)
+            => TB.AppendAV(AV).Append(' ').AppendDV(DV)
+            ;
+        public static TextBuilder AppendArmor(this TextBuilder TB, string Color, int AV, int DV)
+            => TB.AppendAV(Color, AV).Append(' ').AppendDV(Color, DV)
+            ;
+
         public static bool EndsWithAny(this string String, params string[] Values)
             => Values.IsNullOrEmpty()
-            || Values.Any(s => String.EndsWith(s));
+            || Values.Any(s => String.EndsWith(s))
+            ;
 
         public static bool ContainsNoCase(this string String, string OtherString)
-            => String.ToLower().Contains(OtherString.ToLower());
+            => String.ToLower().Contains(OtherString.ToLower())
+            ;
 
         /// <summary>
         /// Writes a line to the stream with an optional indent, factored to 2.
@@ -405,7 +460,12 @@ namespace UD_ChooseYourBodyPlan.Mod
             ;
 
         public static StringBuilder AppendAttribute(this StringBuilder SB, KeyValuePair<string, object> Attribute, string After = null)
-            => SB.Append(Attribute.Key).Append("=\"").Append(Attribute.Value).Append("\"").Append(After);
+            => SB.Append(Attribute.Key).Append("=\"").Append(Attribute.Value).Append("\"").Append(After)
+            ;
+
+        public static TextBuilder AppendAttribute(this TextBuilder TB, KeyValuePair<string, object> Attribute, string After = null)
+            => TB.Append(Attribute.Key).Append("=\"").Append(Attribute.Value).Append("\"").Append(After)
+            ;
 
         public static StreamWriter WriteNode(
             this StreamWriter Writer,
@@ -418,22 +478,22 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (Attributes.IsNullOrEmpty())
                 return Writer;
 
-            var sB = Event.NewStringBuilder($"<{Node} ");
+            using var tB = TextBuilder.Get($"<{Node} ");
             using var attributes = ScopeDisposedList<KeyValuePair<string, object>>.GetFromPoolFilledWith(Attributes);
             int count = attributes.Count();
             for (int i = 0; i < count; i++)
             {
                 bool space = !AutoClose && i == count - 1;
-                sB.AppendAttribute(attributes[i], space ? " " : null);
+                tB.AppendAttribute(attributes[i], space ? " " : null);
             }
 
             if (AutoClose)
-                sB.Append("/>");
+                tB.Append("/>");
             else
-                sB.Append($"></{Node}>");
+                tB.Append($"></{Node}>");
 
             return Writer.WriteLine2(
-                Value: Event.FinalizeString(sB),
+                Value: tB.ToString(),
                 Indent: Indent);
         }
 
@@ -485,10 +545,21 @@ namespace UD_ChooseYourBodyPlan.Mod
         /// <param name="Depth">The current depth of indentation.</param>
         /// <param name="SiblingOrdinal">The index of the <paramref name="BodyPart"/> in the parent collection of elements in which it might exist.</param>
         /// <param name="SiblingCardinal">The total number of elements in the parent collection in which the <paramref name="BodyPart"/> might exist.</param>
+        /// <param name="RootMarker">The symbol to prepend to "root" body part lines. Typically the Body, but also Floating Nearby slots.</param>
         /// <returns>A collection of strings representing the <paramref name="BodyPart"/> and any subparts it might have in a tree configuration.</returns>
         public static IEnumerable<string> GetLimbTreeLines(
             this BodyPart BodyPart,
-            Func<BodyPart, Func<string, string>, Func<BodyPart, string>, Dictionary<int, char>, int, int, int, string> Selector,
+            Func<
+                BodyPart,
+                Func<string, string>,
+                Func<BodyPart, string>,
+                Dictionary<int, char>,
+                int,
+                int,
+                int,
+                char,
+                string
+                > Selector,
             Func<string, string> IndentProc,
             Func<BodyPart, string> BodyPartProc,
             Dictionary<int, char> IndentDrawing,
@@ -496,6 +567,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             int Depth = 0,
             int SiblingOrdinal = 1,
             int SiblingCardinal = 1,
+            char RootMarker = RTRNG,
             Predicate<BodyPart> Filter = null
             )
         {
@@ -503,7 +575,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (BodyPart == null)
                 yield break;
 
-            yield return Selector(BodyPart, IndentProc, BodyPartProc, IndentDrawing, Depth, SiblingOrdinal, SiblingCardinal);
+            yield return Selector(BodyPart, IndentProc, BodyPartProc, IndentDrawing, Depth, SiblingOrdinal, SiblingCardinal, RootMarker);
             if (Depth >= DepthLimit)
                 yield break;
 
@@ -522,11 +594,13 @@ namespace UD_ChooseYourBodyPlan.Mod
                         Depth: Depth + 1,
                         SiblingOrdinal: ++child,
                         SiblingCardinal: children,
+                        RootMarker: RootMarker,
                         Filter: Filter)) is IEnumerable<string> subResults)
                     foreach (string subResult in subResults)
                         yield return subResult;
             }
         }
+
         public static string GetLimbBranch(
             BodyPart BodyPart,
             Func<string, string> IndentProc,
@@ -534,10 +608,11 @@ namespace UD_ChooseYourBodyPlan.Mod
             Dictionary<int, char> IndentDrawing,
             int Depth,
             int Ordinal,
-            int Cardinal
+            int Cardinal,
+            char RootMarker = RTRNG
             )
         {
-            var indent = Event.NewStringBuilder();
+            using var indent = TextBuilder.Get();
 
             IndentDrawing[Depth] = Ordinal == Cardinal ? NBSP : VERT;
 
@@ -555,7 +630,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (Depth == 0)
                 indent
                     .Append(NBSP)
-                    .Append(RTRNG)
+                    .Append(RootMarker)
                     .Append(NBSP)
                     ;
             else
@@ -565,7 +640,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                     .Append(HRZT)
                     ;
 
-            return $"{IndentProc(Event.FinalizeString(indent))}{BodyPartProc(BodyPart)}";
+            return $"{IndentProc(indent.ToString())}{BodyPartProc(BodyPart)}";
         }
         public static void GetLimbTree(
             this Body Body,
@@ -675,7 +750,12 @@ namespace UD_ChooseYourBodyPlan.Mod
                 BodyPart,
                 Func<string, string>,
                 Func<BodyPart, BodyPlan.LimbTreeBranch>,
-                Dictionary<int, char>, int, int, int, BodyPlan.LimbTreeBranch
+                Dictionary<int, char>,
+                int,
+                int,
+                int,
+                char,
+                BodyPlan.LimbTreeBranch
                 > Selector,
             Func<string, string> IndentProc,
             Func<BodyPart, BodyPlan.LimbTreeBranch> BodyPartProc,
@@ -684,6 +764,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             int Depth = 0,
             int SiblingOrdinal = 1,
             int SiblingCardinal = 1,
+            char RootMarker = RTRNG,
             Predicate<BodyPart> Filter = null
             )
         {
@@ -691,7 +772,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (BodyPart == null)
                 yield break;
 
-            yield return Selector(BodyPart, IndentProc, BodyPartProc, IndentDrawing, Depth, SiblingOrdinal, SiblingCardinal);
+            yield return Selector(BodyPart, IndentProc, BodyPartProc, IndentDrawing, Depth, SiblingOrdinal, SiblingCardinal, RootMarker);
             if (Depth >= DepthLimit)
                 yield break;
 
@@ -710,11 +791,13 @@ namespace UD_ChooseYourBodyPlan.Mod
                         Depth: Depth + 1,
                         SiblingOrdinal: ++child,
                         SiblingCardinal: children,
+                        RootMarker: RootMarker,
                         Filter: Filter)) is IEnumerable<BodyPlan.LimbTreeBranch> subResults)
                     foreach (BodyPlan.LimbTreeBranch subResult in subResults)
                         yield return subResult;
             }
         }
+
         public static BodyPlan.LimbTreeBranch GetLimbTreeBranch(
             this BodyPart BodyPart,
             Func<string, string> IndentProc,
@@ -722,10 +805,11 @@ namespace UD_ChooseYourBodyPlan.Mod
             Dictionary<int, char> IndentDrawing,
             int Depth,
             int Ordinal,
-            int Cardinal
+            int Cardinal,
+            char RootMarker = RTRNG
             )
         {
-            var indent = Event.NewStringBuilder();
+            using var indent = TextBuilder.Get();
 
             IndentDrawing[Depth] = Ordinal == Cardinal ? NBSP : VERT;
 
@@ -743,7 +827,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (Depth == 0)
                 indent
                     .Append(NBSP)
-                    .Append(RTRNG)
+                    .Append(RootMarker)
                     .Append(NBSP)
                     ;
             else
@@ -754,7 +838,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                     ;
 
             var limbTreeBranch = BodyPartProc(BodyPart);
-            limbTreeBranch.Indent = IndentProc(Event.FinalizeString(indent));
+            limbTreeBranch.Indent = IndentProc(indent.ToString());
             return limbTreeBranch;
         }
 
@@ -763,7 +847,8 @@ namespace UD_ChooseYourBodyPlan.Mod
             Func<string, string> IndentProc,
             Func<BodyPart, BodyPlan.LimbTreeBranch> BodyPartProc,
             int DepthLimit = int.MaxValue,
-            bool Treat0DepthPartsAsRoot = true
+            bool Treat0DepthPartsAsRoot = true,
+            char RootMarker = RTRNG
             )
         {
             if (Treat0DepthPartsAsRoot)
@@ -1186,7 +1271,11 @@ namespace UD_ChooseYourBodyPlan.Mod
             return output;
         }
 
-        public static string GetPlayerBodyBlueprint(this EmbarkBuilder Builder, out bool HaveSubtype, out bool HaveGenotype)
+        public static string GetPlayerBodyBlueprint(
+            this EmbarkBuilder Builder,
+            out bool HaveSubtype,
+            out bool HaveGenotype
+            )
         {
 			//using var indent = new Indent(1);
 			//Debug.LogMethod(indent);
@@ -1208,7 +1297,8 @@ namespace UD_ChooseYourBodyPlan.Mod
 			return Builder?.info?.fireBootEvent(
                 id: QudGameBootModule.BOOTEVENT_BOOTPLAYEROBJECTBLUEPRINT,
                 game: The.Game,
-                element: baseBody);
+                element: baseBody)
+                ;
 		}
 
         public static string GetPlayerBodyBlueprint(this EmbarkBuilder Builder)
@@ -1216,10 +1306,12 @@ namespace UD_ChooseYourBodyPlan.Mod
             ;
 
 		public static GameObjectBlueprint GetPlayerBodyModel(this EmbarkBuilder Builder, out bool HaveSubtype, out bool HaveGenotype)
-            => GameObjectFactory.Factory.GetBlueprintIfExists(Builder.GetPlayerBodyBlueprint(out HaveSubtype, out HaveGenotype));
+            => GameObjectFactory.Factory.GetBlueprintIfExists(Builder.GetPlayerBodyBlueprint(out HaveSubtype, out HaveGenotype))
+            ;
 
 		public static GameObjectBlueprint GetPlayerBodyModel(this EmbarkBuilder Builder)
-            => Builder.GetPlayerBodyModel(out _, out _);
+            => Builder.GetPlayerBodyModel(out _, out _)
+            ;
 
         public static IEnumerable<BodyPlan> GetAvailable(this IEnumerable<BodyPlan> BodyPlans)
         {

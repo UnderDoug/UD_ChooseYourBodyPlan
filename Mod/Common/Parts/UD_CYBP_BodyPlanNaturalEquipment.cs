@@ -272,7 +272,7 @@ namespace XRL.World.Parts
 
                 if (!bodyParts.Any(bp => bp.ID == iD))
                 {
-                    NaturalEquipmentByBodyPartID[iD].Clear();
+                    NaturalEquipmentByBodyPartID[iD]?.Obliterate();
                     NaturalEquipmentByBodyPartID.Remove(iD);
                     continue;
                 }

@@ -3,18 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-using ConsoleLib.Console;
-
 using XRL;
+using XRL.CharacterBuilds;
+using XRL.CharacterBuilds.Qud;
 using XRL.UI.Framework;
 using XRL.World;
 using XRL.World.Anatomy;
 using XRL.World.Parts;
+using XRL.World.Text;
 
 using Event = XRL.World.Event;
 
-using XRL.CharacterBuilds;
-using XRL.CharacterBuilds.Qud;
 using UD_ChooseYourBodyPlan.Mod.Logging;
 
 namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
@@ -124,13 +123,12 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
         }
 
         public override bool shouldBeEditable()
-            => builder.IsEditableGameMode();
+            => builder.IsEditableGameMode()
+            ;
 
         public override bool shouldBeEnabled()
-            => GenotypeModuleData?.Entry != null
-            && SubtypeModuleData?.Entry != null
-            && !BodyPlanChoices.IsNullOrEmpty()
-            && BodyPlanChoices.Count > 1;
+            => CheckShouldBeEnabled()
+            ;
 
         private static bool IsQudMutationsModuleWindowDescriptor(EmbarkBuilderModuleWindowDescriptor Descriptor)
             => Descriptor.module is QudMutationsModule
@@ -147,18 +145,22 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
         public override SummaryBlockData GetSummaryBlock()
         {
             var choice = SelectedChoice();
+            using var tB = TextBuilder.Get("{{Y|").Append(choice.DisplayName).Append(":}}")
+                .AppendLine().Append(choice.Summary);
             return new()
             {
                 Id = GetType().FullName,
                 Title = "Body Plan",
-                Description = Event.FinalizeString(
-                    SB: Event.NewStringBuilder()
-                        .Append("{{Y|").Append(choice.DisplayName).Append(":}}").AppendLine()
-                        .Append(choice.Summary)
-                    ),
+                Description = tB.ToString(),
                 SortOrder = 50
             };
         }
+
+        public override string GetRequiredMod()
+            => SelectedChoice() != DefaultBodyPlanChoice
+            ? $"{Utils.ThisMod.DisplayTitle} (Anatomy: {SelectedChoice()?.Anatomy ?? BodyPlanEntry.MISSING_ANATOMY})"
+            : null
+            ;
 
         public override object handleBootEvent(
             string id,
@@ -339,59 +341,7 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
                     switch (MatchPlayerOntology)
                     {
                         case OntologicalMatch.Organic:
-                            player.RemovePart(nameof(Robot));
-                            player.RemovePart<MentalShield>();
-
-                            player.RemovePart<Metal>();
-
-                            player.RemovePart<MaintenanceSystems>();
-                            player.RequirePart<Springy>();
-                            player.RequirePart<Stomach>();
-
-                            player.GetStat("ElectricResistance").BaseValue = 0;
-                            player.GetStat("HeatResistance").BaseValue = 0;
-                            player.GetStat("ColdResistance").BaseValue = 0;
-
-                            player.IsOrganic = true;
-                            player.SetStringProperty("SeveredLimbBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredHeadBlueprint", "GenericHead");
-                            player.SetStringProperty("SeveredFaceBlueprint", "GenericFace");
-                            player.SetStringProperty("SeveredArmBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredHandBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredLegBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredFootBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredFeetBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredTailBlueprint", "GenericLimb");
-                            player.SetStringProperty("SeveredRootsBlueprint", "PlantLimb");
-                            player.SetStringProperty("SeveredFinBlueprint", "GenericLimb");
-
-                            player.SetIntProperty("Bleeds", 1);
-                            player.SetStringProperty("BleedLiquid", "blood-1000");
-                            player.SetStringProperty("BleedColor", "&r");
-                            player.SetStringProperty("BleedPrefix", "&Kbloody");
-
-                            var render = player.Render;
-                            render.ColorString = "&w";
-                            render.TileColor = "&w";
-                            if (render.DetailColor == "w")
-                            {
-                                render.ColorString = ColorUtility.FindLastForeground(render.TileColor.IsNullOrEmpty() ? render.ColorString : render.TileColor)?.ToString()
-                                    ?? Crayons.GetRandomColor();
-                            }
-
-                            var displayNameAdjectives = player.RequirePart<DisplayNameAdjectives>();
-                            displayNameAdjectives.RemoveAdjective(XRL.World.ObjectBuilders.Roboticized.PREFIX_NAME);
-                            displayNameAdjectives.AddAdjective("{{w|organic}}");
-
-                            if (player.TryGetPart(out Description description))
-                            {
-                                string roboticPostfixDesc = XRL.World.ObjectBuilders.Roboticized.POSTFIX_DESC;
-                                string organicPostfixDesc = "There is a soft, persistent gurgling emanating outward.";
-                                if (description.Short.Contains(roboticPostfixDesc))
-                                    description._Short = description._Short.Replace(roboticPostfixDesc, organicPostfixDesc);
-                                else
-                                    description._Short += $" {organicPostfixDesc}";
-                            }
+                            player.MakeOrganic();
                             break;
 
                         case OntologicalMatch.Mechanical:
@@ -404,13 +354,12 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
                 }
             }
             else
-            if (data.Selection.GetTransformation() is TransformationData xForm)
+            if (data?.Selection?.GetTransformation() is TransformationData xForm)
             {
                 string stringElement = element as string;
                 if (id == QudGameBootModule.BOOTEVENT_BOOTPLAYERTILE)
                 {
-                    string defaultTile = SubtypeModuleData?.Entry?.Tile
-                        .Coalesce(GenotypeModuleData?.Entry.Tile);
+                    string defaultTile = GetDefaultTile();
 
                     if (stringElement == defaultTile
                         && !xForm.Tile.IsNullOrEmpty())
@@ -479,22 +428,11 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
 
             Utils.IsTruekinEmbarking = GenotypeModuleData?.Entry?.IsTrueKin ?? false;
 
-            Utils.EmbarkingGenoSubtypeRender ??= new BodyPlanRender();
-
             string previousGenotypBody = Utils.EmbarkingGenotypeBody;
             string previousSubtypeBody = Utils.EmbarkingSubtypeBody;
 
-            if (GenotypeModuleData?.Entry is GenotypeEntry genotypeEntry)
-            {
-                Utils.EmbarkingGenoSubtypeRender.SetFromGenotype(genotypeEntry);
-                Utils.EmbarkingGenotypeBody = genotypeEntry.BodyObject;
-            }
-
-            if (SubtypeModuleData?.Entry is SubtypeEntry subtypeEntry)
-            {
-                Utils.EmbarkingGenoSubtypeRender.SetFromSubtype(subtypeEntry);
-                Utils.EmbarkingSubtypeBody = subtypeEntry.BodyObject;
-            }
+            Utils.EmbarkingGenoSubtypeRender ??= new BodyPlanRender();
+            SetStaticEmbarkFields();
 
             bool resetDefault = false;
             if (previousGenotypBody != Utils.EmbarkingGenotypeBody
@@ -676,9 +614,11 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
         }
 
         public bool IsSelected(BodyPlan Choice)
-            => data?.MatchesBodyPlan(Choice) is true;
+            => data?.MatchesBodyPlan(Choice) is true
+            ;
 
         public BodyPlan SelectedChoice()
-            => BodyPlanChoices.FirstOrDefault(IsSelected);
+            => BodyPlanChoices.FirstOrDefault(IsSelected)
+            ;
     }
 }

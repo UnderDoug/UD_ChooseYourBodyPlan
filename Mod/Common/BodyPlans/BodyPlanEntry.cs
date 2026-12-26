@@ -550,18 +550,10 @@ namespace UD_ChooseYourBodyPlan.Mod
 
             AddsParts ??= new();
             if (DataBucket.GetTag(nameof(AddsParts), null)?.CachedCommaExpansion() is IEnumerable<string> addsPartsTag)
-            {
                 foreach (var addsPart in addsPartsTag)
-                {
                     if (!addsPart.IsNullOrEmpty())
-                    {
-                        var partBlueprint = new GamePartBlueprint(addsPart);
                         if (DataBucket.HasPart(addsPart))
-                            partBlueprint.CopyFrom(DataBucket.GetPart(addsPart));
-                        AddsParts.Add(addsPart, partBlueprint);
-                    }
-                }
-            }
+                            AddsParts.Add(addsPart, DataBucket.GetPart(addsPart));
 
             NaturalEquipment ??= new();
             if (!DataBucket.Inventory.IsNullOrEmpty())

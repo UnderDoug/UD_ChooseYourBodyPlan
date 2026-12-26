@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<objects>
+<objects Encoding="cp437">
   <object Name="UD_CYBP_BaseTextElements" Inherits="DataBucket">
     <tag Name="TextElements" Value="UNDEFINED" />
     <tag Name="BaseObject" Value="*noinherit" />

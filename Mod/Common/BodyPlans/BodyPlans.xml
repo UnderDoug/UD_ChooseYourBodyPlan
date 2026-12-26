@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<objects>
+<objects Encoding="utf-8">
   
   <object Name="UD_CYBP_BaseBodyPlanEntry" Inherits="DataBucket">
     <tag Name="Anatomy" Value="UNDEFINED" />
@@ -538,4 +538,14 @@
     <tag Name="BasedOnBlueprint" Value="Saltwurm" />
     <part Name="Render" Tile="Creatures/sw_kraken.bmp" RenderString="W" ColorString="&amp;Y" DetailColor="y" />
   </object>
+
+  <object Name="UD_CYBP_BodyPlanEntry Kernalmethod_Pets_LimbBall" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="Anatomy" Value="Kernalmethod_Pets_LimbBall" />
+    <tag Name="DisplayName" Value ="Limb Ball"/>
+    <tag Name="BasedOnBlueprint" Value="Kernelmethod_Pets_Limb Ball" />
+    <part Name="Render" Tile="Kernelmethod_Pets/ChimericLimbBall.png"
+          ColorString="&amp;w" RenderString="h"
+          TileColor="&amp;w" DetailColor="r" />
+  </object>
+  
 </objects>

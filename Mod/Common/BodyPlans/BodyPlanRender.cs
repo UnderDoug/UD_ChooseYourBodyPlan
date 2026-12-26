@@ -1,20 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using ConsoleLib.Console;
 
-using UD_ChooseYourBodyPlan.Mod.Logging;
-
 using XRL;
 using XRL.World;
-using XRL.World.Anatomy;
 using XRL.World.Parts;
 
 namespace UD_ChooseYourBodyPlan.Mod
 {
     [HasModSensitiveStaticCache]
     [Serializable]
-    public class BodyPlanRender : Renderable, ILoadFromDataBucket<BodyPlanRender>
+    public partial class BodyPlanRender : Renderable, ILoadFromDataBucket<BodyPlanRender>
     {
         public string BaseDataBucketBlueprint => "Object";
 
@@ -22,10 +20,11 @@ namespace UD_ChooseYourBodyPlan.Mod
 
         public bool? HFlip;
 
+        public string RandomTiles;
+
         public BodyPlanRender()
             : base()
-        {
-        }
+        { }
 
         public BodyPlanRender(
             string Tile,
@@ -92,6 +91,9 @@ namespace UD_ChooseYourBodyPlan.Mod
             if (!ColorString.IsNullOrEmpty())
                 extras += $"[{nameof(ColorString)}:{ColorString}]";
 
+            if (!RandomTiles.IsNullOrEmpty())
+                extras += $"[{nameof(RandomTiles)}:{RandomTiles}]";
+            else
             if (!Tile.IsNullOrEmpty())
                 extras += $"[{nameof(Tile)}:{Tile}]";
 
@@ -113,6 +115,7 @@ namespace UD_ChooseYourBodyPlan.Mod
         public bool IsEmpty()
             => RenderString.IsNullOrEmpty()
             && ColorString.IsNullOrEmpty()
+            && RandomTiles.IsNullOrEmpty()
             && Tile.IsNullOrEmpty()
             && TileColor.IsNullOrEmpty()
             && DetailColor == default
@@ -125,13 +128,15 @@ namespace UD_ChooseYourBodyPlan.Mod
                 return null;
 
             DataBucket.AssignStringFieldFromTag(nameof(Tile), ref Tile);
+            DataBucket.AssignStringFieldFromTag(nameof(RandomTiles), ref RandomTiles);
+            if (!RandomTiles.IsNullOrEmpty())
+                Tile = RandomTiles.CachedCommaExpansion().GetRandomElement();
             DataBucket.AssignStringFieldFromTag(nameof(RenderString), ref RenderString);
             DataBucket.AssignStringFieldFromTag(nameof(ColorString), ref ColorString);
             DataBucket.AssignStringFieldFromTag(nameof(TileColor), ref TileColor);
             if (DataBucket.TryGetTagValueForData(nameof(DetailColor), out string detailColor)
                 && !detailColor.EqualsNoCase(Const.REMOVE_TAG))
                 DetailColor = detailColor?[0] ?? default;
-
 
             if (HFlip == null)
             {
@@ -155,32 +160,13 @@ namespace UD_ChooseYourBodyPlan.Mod
                     && !hFlip.EqualsNoCase(Const.REMOVE_TAG))
                     if (bool.TryParse(hFlip, out bool hFlipValue))
                         HFlip = hFlipValue;
+
+                if (DataBucket.TryGetTagValueForData(nameof(RandomTiles), out RandomTiles))
+                    Tile = RandomTiles.CachedCommaExpansion().GetRandomElement();
             }
             else
                 LoadFromDataBucketTags(DataBucket);
 
-            return this;
-        }
-
-        public BodyPlanRender SetFromGenotype(GenotypeEntry Entry)
-        {
-            Tile = Entry.Tile;
-            RenderString = "@";
-            ColorString = $"&Y^{Entry.DetailColor}";
-            TileColor = "&Y";
-            DetailColor = Entry?.DetailColor?[0] ?? 'y';
-            HFlip = true;
-            return this;
-        }
-
-        public BodyPlanRender SetFromSubtype(SubtypeEntry Entry)
-        {
-            Tile = Entry.Tile;
-            RenderString = "@";
-            ColorString = $"&Y^{Entry.DetailColor}";
-            TileColor = "&Y";
-            DetailColor = Entry?.DetailColor?[0] ?? 'y';
-            HFlip = true;
             return this;
         }
 
@@ -206,6 +192,12 @@ namespace UD_ChooseYourBodyPlan.Mod
 
         public void Dispose()
         {
+            Tile = null;
+            RenderString = null;
+            ColorString = null;
+            TileColor = null;
+            DetailColor = default;
+            HFlip = false;
         }
     }
 }

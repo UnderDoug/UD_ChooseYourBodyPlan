@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<objects Encoding="utf-8">
+  
+  <object Name="UD_CYBP_BodyPlanEntry FinnedHumanoid" Inherits="UD_CYBP_BaseBodyPlanEntry">
+    <tag Name="Anatomy" Value="FinnedHumanoid" />
+    <tag Name="BasedOnBlueprint" Value="True Kin Iber Subtypes" />
+    <tag Name="RandomTiles" Value="Expansions/Expansion1/PC/truekin-rondures-propeller,Expansions/Expansion1/PC/truekin-rondures-starsteer,Expansions/Expansion1/PC/truekin-rondures-manofkelp,Expansions/Expansion1/PC/truekin-rondures-delphine" />
+    <part Name="Render" Tile="Expansions/Expansion1/PC/truekin-rondures-propeller"
+          RenderString="@" ColorString="&amp;y^b"
+          TileColor="&amp;y" DetailColor="b" />
+  </object>
+  
+</objects>

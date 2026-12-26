@@ -61,7 +61,7 @@ namespace UD_ChooseYourBodyPlan.Mod
         }
 
         public static Func<string, T> GetParser<T>()
-            => TryGetParser(out IValueParser<T> parser)
+            => IValueParser.TryGetParser(out IValueParser<T> parser)
             ? parser.Parse
             : null
             ;
