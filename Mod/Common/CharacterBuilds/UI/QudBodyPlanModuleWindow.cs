@@ -360,7 +360,7 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
                 foreach (AnatomyCategoryEntry categoryEntry in categoryEntries)
                 {
                     Debug.Log(categoryEntry?.GetDisplayName(), Indent: indent[0]);
-                    foreach (var choice in categoryEntry?.Entries ?? Enumerable.Empty<BodyPlanEntry>())
+                    foreach (var choice in (categoryEntry?.Entries).IteratorSafe())
                     {
                         Debug.Log(choice?.Anatomy?.Name ?? "NO_ANATOMY_NAME", Indent: indent[1]);
                         _ = indent[0];
@@ -378,8 +378,8 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds.UI
 
         public BodyPlanMenuOption FindSelected()
         {
-            foreach (var categoryMenuOption in BodyPlanMenuOptions ?? Enumerable.Empty<AnatomyCategoryMenuData>())
-                foreach (var bodyPlanMenuOption in categoryMenuOption.menuOptions?.OfType<BodyPlanMenuOption>() ?? Enumerable.Empty<BodyPlanMenuOption>())
+            foreach (var categoryMenuOption in BodyPlanMenuOptions.IteratorSafe())
+                foreach (var bodyPlanMenuOption in (categoryMenuOption.menuOptions?.OfType<BodyPlanMenuOption>()).IteratorSafe())
                     if (bodyPlanMenuOption.Id == module?.SelectedChoice()?.Anatomy)
                         return bodyPlanMenuOption as BodyPlanMenuOption;
 

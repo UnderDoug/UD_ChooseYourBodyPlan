@@ -968,7 +968,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             _TextElements?.Clear();
             _TextElements = null;
 
-            foreach (var limbElements in LimbElementsByType?.Values ?? Enumerable.Empty<List<LimbTextElements>>())
+            foreach (var limbElements in (LimbElementsByType?.Values).IteratorSafe())
                 limbElements.Clear();
             LimbElementsByType?.Clear();
             LimbElementsByType = null;

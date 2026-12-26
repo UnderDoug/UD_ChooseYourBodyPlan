@@ -6,7 +6,9 @@ using System.Text;
 using UD_ChooseYourBodyPlan.Mod;
 
 using XRL.Collections;
+using XRL.Rules;
 using XRL.World.Anatomy;
+using XRL.World.Encounters;
 
 namespace XRL.World.Parts
 {
@@ -15,6 +17,49 @@ namespace XRL.World.Parts
         public UD_CYBP_Extradimensional_Derived_Ext()
             : base()
         { }
+
+        public override void Initialize()
+        {
+            base.Initialize();
+            if (ParentPart == null
+                || The.Game?.GetObjectGameState("DimensionManager") is not DimensionManager dimMan)
+            {
+                ParentPart.WeaponModIndex = 0;
+                ParentPart.MissileWeaponModIndex = 0;
+                ParentPart.ArmorModIndex = 0;
+                ParentPart.ShieldModIndex = 0;
+                ParentPart.MiscModIndex = 0;
+                ParentPart.Training = null;
+                ParentPart.DimensionName = "The Dead Square";
+                return;
+            }
+            int dimIndex = Stat.Random(0, dimMan.ExtraDimensions.Count + dimMan.PsychicFactions.Count - 1);
+            if (dimIndex < dimMan.ExtraDimensions.Count)
+            {
+                var extraDimension = dimMan.ExtraDimensions[dimIndex];
+                ParentPart.WeaponModIndex = extraDimension.WeaponIndex;
+                ParentPart.MissileWeaponModIndex = extraDimension.MissileWeaponIndex;
+                ParentPart.ArmorModIndex = extraDimension.ArmorIndex;
+                ParentPart.ShieldModIndex = extraDimension.ShieldIndex;
+                ParentPart.MiscModIndex = extraDimension.MiscIndex;
+                ParentPart.Training = extraDimension.Training;
+                ParentPart.DimensionName = extraDimension.Name.Replace("*DimensionSymbol*", ((char)extraDimension.Symbol).ToString());
+                ParentPart.SecretID = extraDimension.SecretID;
+            }
+            else
+            {
+                dimIndex -= dimMan.ExtraDimensions.Count;
+                var psyFaction = dimMan.PsychicFactions[dimIndex];
+                ParentPart.WeaponModIndex = psyFaction.dimensionalWeaponIndex;
+                ParentPart.MissileWeaponModIndex = psyFaction.dimensionalMissileWeaponIndex;
+                ParentPart.ArmorModIndex = psyFaction.dimensionalArmorIndex;
+                ParentPart.ShieldModIndex = psyFaction.dimensionalShieldIndex;
+                ParentPart.MiscModIndex = psyFaction.dimensionalMiscIndex;
+                ParentPart.Training = psyFaction.dimensionalTraining;
+                ParentPart.DimensionName = psyFaction.dimensionName.Replace("*DimensionSymbol*", ((char)psyFaction.dimensionSymbol).ToString());
+                ParentPart.SecretID = psyFaction.dimensionSecretID;
+            }
+        }
 
         public static ModExtradimensional FromPart(Extradimensional Part)
             => Part != null

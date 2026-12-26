@@ -42,9 +42,12 @@ namespace UD_ChooseYourBodyPlan.Mod
 		#endregion
 
 		public static Func<string, T> ToFunc<T>(this Parse<T> Parse)
-            => Parse.Invoke;
+            => Parse.Invoke
+            ;
+
         public static Parse<T> ToParse<T>(this Func<string, T> Func)
-            => s => Func(s);
+            => s => Func(s)
+            ;
 
         public static string SplitCamelCase(this string String)
             => !String.Contains(" ")
@@ -70,6 +73,11 @@ namespace UD_ChooseYourBodyPlan.Mod
 
             return output;
         }
+
+        public static IEnumerable<T> IteratorSafe<T>(this IEnumerable<T> Source)
+            => Source
+            ?? Enumerable.Empty<T>()
+            ;
 
         public static string Join(this string Accumulator, string Next, string Delimiter = ", ")
 			=> Accumulator + (!Accumulator.IsNullOrEmpty() ? Delimiter : null) + Next;

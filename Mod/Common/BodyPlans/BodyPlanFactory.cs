@@ -36,8 +36,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                 if (_GenerallyEligbleForDisplayBlueprints.IsNullOrEmpty())
                 {
                     _GenerallyEligbleForDisplayBlueprints ??= new();
-                    var blueprints = GameObjectFactory.Factory?.Blueprints.Values ?? Enumerable.Empty<GameObjectBlueprint>();
-                    foreach (var blueprint in blueprints)
+                    foreach (var blueprint in (GameObjectFactory.Factory?.Blueprints?.Values).IteratorSafe())
                         if (IsGenerallyEligbleForDisplay(blueprint))
                             _GenerallyEligbleForDisplayBlueprints.Add(blueprint);
                 }
@@ -333,7 +332,7 @@ namespace UD_ChooseYourBodyPlan.Mod
             LoadFromDataBucket(ref BodyPlanEntryByAnatomyName);
 
             Debug.Log("Final Body Plan Entries:", Indent: indent[1]);
-            foreach (var bodyPlan in BodyPlanEntryByAnatomyName?.Values ?? Enumerable.Empty<BodyPlanEntry>())
+            foreach (var bodyPlan in (BodyPlanEntryByAnatomyName?.Values).IteratorSafe())
                 bodyPlan.LogDebug(2, true);
 
             BodyPlanEntriesInitialized = true;

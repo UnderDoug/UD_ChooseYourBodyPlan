@@ -223,7 +223,7 @@ namespace UD_ChooseYourBodyPlan.Mod.CharacterBuilds
                             GameObject naturalEquipmentObject = null;
                             bool wantEquip = false;
                             bool didEquip = false;
-                            foreach (var objectInInventory in player.Inventory?.Objects ?? Enumerable.Empty<GameObject>())
+                            foreach (var objectInInventory in (player.Inventory?.Objects).IteratorSafe())
                             {
                                 if (objectInInventory.Blueprint != naturalEquipment.Blueprint)
                                     continue;

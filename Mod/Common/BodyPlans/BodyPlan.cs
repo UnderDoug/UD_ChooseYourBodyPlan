@@ -141,7 +141,7 @@ namespace UD_ChooseYourBodyPlan.Mod
 
                 if (!LimbElements.IsNullOrEmpty())
                 {
-                    foreach (var limbElements in LimbElements ?? Enumerable.Empty<LimbTextElements>())
+                    foreach (var limbElements in LimbElements.IteratorSafe())
                         description = limbElements.ProcessPostText(description, Entry);
                 }
 
@@ -151,7 +151,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                 bool anySymbols = false;
                 if (!LimbElements.IsNullOrEmpty())
                 {
-                    foreach (var limbElements in LimbElements ?? Enumerable.Empty<LimbTextElements>())
+                    foreach (var limbElements in LimbElements.IteratorSafe())
                     {
                         if (!anySymbols)
                             description += " ";
@@ -341,36 +341,30 @@ namespace UD_ChooseYourBodyPlan.Mod
         }
 
         public IEnumerable<string> GetDescriptionBefores(Predicate<TextElements> Where = null)
-            => TextElements.GetDescriptionBefores(this, Where)
-            ?? Enumerable.Empty<string>()
+            => TextElements.GetDescriptionBefores(this, Where).IteratorSafe()
             ;
 
         public IEnumerable<string> GetDescriptionAfters(Predicate<TextElements> Where = null)
-            => TextElements.GetDescriptionAfters(this, Where)
-            ?? Enumerable.Empty<string>()
+            => TextElements.GetDescriptionAfters(this, Where).IteratorSafe()
             ;
 
         public IEnumerable<string> GetSummaryBefores(Predicate<TextElements> Where = null)
-            => TextElements.GetSummaryBefores(this, Where)
-            ?? Enumerable.Empty<string>()
+            => TextElements.GetSummaryBefores(this, Where).IteratorSafe()
             ;
 
         public IEnumerable<string> GetSummaryAfters(Predicate<TextElements> Where = null)
-            => TextElements.GetSummaryAfters(this, Where)
-            ?? Enumerable.Empty<string>()
+            => TextElements.GetSummaryAfters(this, Where).IteratorSafe()
             ;
 
         public IEnumerable<string> GetSymbols(
             Predicate<TextElements> Where = null,
             Predicate<Symbol> Filter = null
             )
-            => TextElements.GetSymbols(this, Where, Filter)
-            ?? Enumerable.Empty<string>()
+            => TextElements.GetSymbols(this, Where, Filter).IteratorSafe()
             ;
 
         public IEnumerable<string> GetLegends(Predicate<TextElements> Where = null)
-            => TextElements.GetLegends(this, Where)
-            ?? Enumerable.Empty<string>()
+            => TextElements.GetLegends(this, Where).IteratorSafe()
             ;
 
         public string GetDisplayName(

@@ -26,10 +26,5 @@
 		public const string CROSS = "\u0058"; // X
 
 		public const char SQRE = '\u00fe'; // ■
-
-        public const char DMND = '\u0004'; // diamond
-
-        public const char AV = '\u0004'; // armor value
-        public const char DV = '\t'; // dodge value
     }
 }

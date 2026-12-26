@@ -4,10 +4,15 @@
     {
         public const char RTRNG = '►'; // ▶
 
+        public const char DMND = '♦'; // diamond
+
         public const char PV = '→'; // penetration
         public const char INFT = '∞'; // infinity
 
         public const char DMG = '♥'; // damage
+
+        public const char AV = '♦'; // armor value
+        public const char DV = 'ο'; // dodge value
 
         public const char NBSP = ' '; // non-breaking space
 

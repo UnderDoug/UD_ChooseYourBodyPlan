@@ -67,7 +67,7 @@ namespace UD_ChooseYourBodyPlan.Mod
 
         public static Dictionary<string, AnatomyCategoryEntry> CategoryByName => BodyPlanFactory.Factory?.AnatomyCategoryEntryByCategoryName;
 
-        public static IEnumerable<AnatomyCategoryEntry> Categories => CategoryByName?.Values ?? Enumerable.Empty<AnatomyCategoryEntry>();
+        public static IEnumerable<AnatomyCategoryEntry> Categories => (CategoryByName?.Values).IteratorSafe();
 
         public string BaseDataBucketBlueprint => Const.CATEGORY_BLUEPRINT;
 

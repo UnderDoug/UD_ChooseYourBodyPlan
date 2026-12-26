@@ -45,7 +45,7 @@ namespace XRL.World.Parts
             base.Write(Basis, Writer);
 
             Writer.WriteOptimized(NaturalEquipmentByBodyPartID?.Count ?? 0);
-            foreach (var entry in NaturalEquipmentByBodyPartID ?? Enumerable.Empty<KeyValuePair<int, GameObject>>())
+            foreach (var entry in NaturalEquipmentByBodyPartID.IteratorSafe())
             {
                 Writer.WriteOptimized(entry.Key);
                 Writer.WriteGameObject(entry.Value);
@@ -115,7 +115,7 @@ namespace XRL.World.Parts
                 return true;
             }
             
-            foreach ((var bodyPartType, var blueprintName) in Other.BlueprintByBodyPartType ?? Enumerable.Empty<KeyValuePair<string, string>>())
+            foreach ((var bodyPartType, var blueprintName) in Other.BlueprintByBodyPartType.IteratorSafe())
                 BlueprintByBodyPartType[bodyPartType] = blueprintName;
 
             if (BlueprintByBodyPartType.IsNullOrEmpty())
