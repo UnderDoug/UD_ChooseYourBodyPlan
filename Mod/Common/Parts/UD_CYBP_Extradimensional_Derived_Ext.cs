@@ -21,8 +21,14 @@ namespace XRL.World.Parts
         public override void Initialize()
         {
             base.Initialize();
-            if (ParentPart == null
-                || The.Game?.GetObjectGameState("DimensionManager") is not DimensionManager dimMan)
+            if (ParentPart == null)
+                return;
+
+            if (!ParentPart.DimensionName.IsNullOrEmpty()
+                && ParentPart.DimensionName != "The Dead Square")
+                return;
+
+            if (The.Game?.GetObjectGameState("DimensionManager") is not DimensionManager dimMan)
             {
                 ParentPart.WeaponModIndex = 0;
                 ParentPart.MissileWeaponModIndex = 0;
@@ -36,15 +42,15 @@ namespace XRL.World.Parts
             int dimIndex = Stat.Random(0, dimMan.ExtraDimensions.Count + dimMan.PsychicFactions.Count - 1);
             if (dimIndex < dimMan.ExtraDimensions.Count)
             {
-                var extraDimension = dimMan.ExtraDimensions[dimIndex];
-                ParentPart.WeaponModIndex = extraDimension.WeaponIndex;
-                ParentPart.MissileWeaponModIndex = extraDimension.MissileWeaponIndex;
-                ParentPart.ArmorModIndex = extraDimension.ArmorIndex;
-                ParentPart.ShieldModIndex = extraDimension.ShieldIndex;
-                ParentPart.MiscModIndex = extraDimension.MiscIndex;
-                ParentPart.Training = extraDimension.Training;
-                ParentPart.DimensionName = extraDimension.Name.Replace("*DimensionSymbol*", ((char)extraDimension.Symbol).ToString());
-                ParentPart.SecretID = extraDimension.SecretID;
+                var dim = dimMan.ExtraDimensions[dimIndex];
+                ParentPart.WeaponModIndex = dim.WeaponIndex;
+                ParentPart.MissileWeaponModIndex = dim.MissileWeaponIndex;
+                ParentPart.ArmorModIndex = dim.ArmorIndex;
+                ParentPart.ShieldModIndex = dim.ShieldIndex;
+                ParentPart.MiscModIndex = dim.MiscIndex;
+                ParentPart.Training = dim.Training;
+                ParentPart.DimensionName = dim.Name.Replace("*DimensionSymbol*", ((char)dim.Symbol).ToString());
+                ParentPart.SecretID = dim.SecretID;
             }
             else
             {
