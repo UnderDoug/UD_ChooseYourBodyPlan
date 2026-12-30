@@ -875,6 +875,7 @@ namespace UD_ChooseYourBodyPlan.Mod
                             BodyPartProc: BodyPartProc ?? InitializeLimbTreeBranch,
                             IndentDrawing: new Dictionary<int, char>(),
                             DepthLimit: DepthLimit,
+                            RootMarker: RootMarker,
                             Filter: IsNotEqualDepthToRoot) is IEnumerable<BodyPlan.LimbTreeBranch> limbTreeBranches)
                             foreach (var limbTreeBranch in limbTreeBranches)
                                 yield return limbTreeBranch;
@@ -890,7 +891,8 @@ namespace UD_ChooseYourBodyPlan.Mod
                         IndentProc: IndentProc ?? (s => "{{y|" + s + "}}"),
                         BodyPartProc: BodyPartProc ?? InitializeLimbTreeBranch,
                         IndentDrawing: new Dictionary<int, char>(),
-                        DepthLimit: DepthLimit)
+                        DepthLimit: DepthLimit,
+                        RootMarker: RootMarker)
                     is IEnumerable<BodyPlan.LimbTreeBranch> limbTreeBranches)
                     foreach (var limbTreeBranch in limbTreeBranches)
                         yield return limbTreeBranch;
